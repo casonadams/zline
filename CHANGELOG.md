@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.2.0](https://github.com/casonadams/zline/compare/v0.1.1...v0.2.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **presets:** the powerline preset is removed; use `zline preset classic` or `zline preset rainbow`. `zline style powerline` still selects the block renderer.
+
+### Features
+
+* **bench:** compare render and git status latency against Powerlevel10k ([3851cd0](https://github.com/casonadams/zline/commit/3851cd0930fa503a983ab53a596bf7dda9914809))
+* **presets:** add --one-line for single-line variants of every preset ([e20b7b5](https://github.com/casonadams/zline/commit/e20b7b5943150ffc5244c4b086440d15e617354c))
+* **presets:** add classic preset with thin separators and framed grey blocks ([0a49773](https://github.com/casonadams/zline/commit/0a497739cb73141287babcb7400e0bf9ec98b648))
+* **presets:** align lean, powerline, rainbow, and pure defaults with p10k profiles ([ce6009c](https://github.com/casonadams/zline/commit/ce6009c3b9a3ac0417c926f3244f859bbc4e7a17))
+* **presets:** match p10k profiles and drop the powerline preset ([c40c99c](https://github.com/casonadams/zline/commit/c40c99c51666b5b19c1b6059c7a7cbb4a69a60ba))
+* **presets:** remove curated themes, adopt Base16 terminal-adaptive palette model ([bee0dfe](https://github.com/casonadams/zline/commit/bee0dfe61e8919e3e8687d9878db9d8ca5055bf0))
+
+
+### Bug Fixes
+
+* **hooks:** avoid a math error when a TRAPWINCH exists under ksh_arrays ([ea29abc](https://github.com/casonadams/zline/commit/ea29abce2cba0a7c8072710446473efe297e8b71))
+* **notify:** use the finished command's duration ([ea29abc](https://github.com/casonadams/zline/commit/ea29abce2cba0a7c8072710446473efe297e8b71))
+* **render:** keep multibyte text intact in generated functions ([b3a4633](https://github.com/casonadams/zline/commit/b3a46336c1c7ec418cc6cfa97bf23970f92382ff))
+* **render:** re-render on resize, escape untrusted prompt text, fit narrow terminals ([b03608d](https://github.com/casonadams/zline/commit/b03608dfc3555a1484b8a2c38394b0f2d6875c5f))
+* **worker:** avoid index lock contention, drop dead code; fix home substitution ([15b4a52](https://github.com/casonadams/zline/commit/15b4a52dbe2adbbe795adab54627e31cc9272983))
+* **worker:** stop in-flight git on restart, make stop errexit-safe, add untracked opt-out ([b0294a6](https://github.com/casonadams/zline/commit/b0294a6dcc5cee56fede0111c35ea01f56bf0ad4))
+
+
+### Performance Improvements
+
+* compile hook dispatch, inline segment bodies, and lazy-load segments ([ea29abc](https://github.com/casonadams/zline/commit/ea29abce2cba0a7c8072710446473efe297e8b71))
+* **render:** generate per-segment calls once and cut hot-path function calls ([f95def8](https://github.com/casonadams/zline/commit/f95def8da0bbd5689eddfc61b374c9a946518f34))
+
 ## [0.1.1](https://github.com/casonadams/zline/compare/v0.1.0...v0.1.1) (2026-09-30)
 
 
