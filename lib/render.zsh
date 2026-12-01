@@ -436,7 +436,7 @@ _zline_segment_fn() {
   body+='}'
 
   REPLY="_zline_seg_fn_$(( ${#_zline_segment_fns} + 1 ))"
-  functions[$REPLY]="$body"
+  eval "$REPLY() {$nl$body$nl}"
   _zline_segment_fns[$key]="$REPLY"
 }
 

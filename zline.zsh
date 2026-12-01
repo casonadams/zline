@@ -39,7 +39,7 @@ _zline_load_segment() {
   for file in "${ZLINE_DIR}"/segments/*.zsh(N); do
     name="${file:t:r}"
     _zline_segment_stubs[$name]="$file"
-    functions[zline_segment_$name]="_zline_load_segment $name && zline_segment_$name \"\$@\""
+    eval "zline_segment_$name() { _zline_load_segment $name && zline_segment_$name \"\$@\" }"
   done
 }
 
@@ -63,7 +63,7 @@ _zline_load_lib() {
   emulate -L zsh
   local fn
   for fn in ${(k)_zline_lib_stubs}; do
-    functions[$fn]="_zline_load_lib ${_zline_lib_stubs[$fn]} && $fn \"\$@\""
+    eval "$fn() { _zline_load_lib ${_zline_lib_stubs[$fn]} && $fn \"\$@\" }"
   done
 }
 

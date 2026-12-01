@@ -11,13 +11,14 @@ typeset -ga _zline_hooks_line_finish=()
 
 # Rebuilds _zline_hook_run_<event> as a flat list of calls. It runs under the user's
 # options, so it uses ${+...} (ksh_arrays-safe) and $+functions_source (no body deparse).
+# Generated functions are defined with eval: zsh 5.9 `functions[x]=` corrupts multibyte text.
 _zline_hook_build() {
   emulate -L zsh
   local event="$1" var="_zline_hooks_$1" hook_fn body=""
   for hook_fn in "${(@P)var}"; do
     body+="(( \${+functions_source[${(q)hook_fn}]} )) && ${(q)hook_fn} \"\$@\""$'\n'
   done
-  functions[_zline_hook_run_$event]="${body}return 0"
+  eval "_zline_hook_run_$event() {"$'\n'"${body}return 0"$'\n'"}"
 }
 
 zline_hook() {

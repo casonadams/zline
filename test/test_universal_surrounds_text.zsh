@@ -61,6 +61,18 @@ typeset clean_p2="${PROMPT//\%F\{*\}/}"
 clean_p2="${clean_p2//\%f/}"
 assert_eq "$clean_p2" "<<BAR>> " "universal format function processes segment"
 
+# 4a. Multibyte literals in built-in segments survive code generation byte-for-byte
+zline_left=( 'prompt_char --color 2' )
+zline init
+_zline_last_exit_code=0
+zline_render
+assert_eq "${PROMPT//[^❯]/}" "❯" "prompt_char renders an intact ❯ after code generation"
+zline_segment_utf8_custom() { _zline_ret_content="ü❯" }
+zline_left=( utf8_custom )
+zline init
+zline_render
+assert_eq "${PROMPT//[^ü❯]/}" "ü❯" "custom segment multibyte output is intact"
+
 # 4b. Compiled segment calls follow redefinitions and late-defined segments
 zline_segment_late() { _zline_ret_content="v1" }
 zline_left=( late )
