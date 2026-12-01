@@ -93,9 +93,9 @@ zline_migrate() {
   _zline_migrate_extract_elements "$p10k_file" "POWERLEVEL9K_LEFT_PROMPT_ELEMENTS" _p10k_left_raw
   _zline_migrate_extract_elements "$p10k_file" "POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS" _p10k_right_raw
 
-  local style="powerline"
-  if grep -q "POWERLEVEL9K_STYLE=lean" "$p10k_file" 2>/dev/null || grep -q "p10k-lean" "$p10k_file" 2>/dev/null; then
-    style="lean"
+  local style="lean"
+  if grep -q "POWERLEVEL9K_STYLE=classic" "$p10k_file" 2>/dev/null || grep -q "p10k-classic" "$p10k_file" 2>/dev/null; then
+    style="classic"
   elif grep -q "POWERLEVEL9K_STYLE=rainbow" "$p10k_file" 2>/dev/null || grep -q "p10k-rainbow" "$p10k_file" 2>/dev/null; then
     style="rainbow"
   elif grep -q "POWERLEVEL9K_STYLE=pure" "$p10k_file" 2>/dev/null || grep -q "p10k-pure" "$p10k_file" 2>/dev/null; then

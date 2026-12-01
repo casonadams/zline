@@ -28,14 +28,14 @@ print -P "%F{14}Running Configure Tests:%f"
 
 typeset cfg_tmp=$(mktemp "${TMPDIR:-/tmp}/zline-test-cfg.XXXXXX")
 
-# 1. Default Powerline generation
-zline configure --style powerline --transient --shorten 1 --anchor git --out "$cfg_tmp"
+# 1. Classic generation
+zline configure --style classic --transient --shorten 1 --anchor git --out "$cfg_tmp"
 typeset -i cfg_exists=0
 [[ -s "$cfg_tmp" ]] && cfg_exists=1
 assert_eq "$cfg_exists" "1" "Generated config file is created and non-empty"
 
 typeset content=$(< "$cfg_tmp")
-[[ "$content" == *"zline preset powerline --transient"* ]] && assert_eq "has_preset" "has_preset" "Config contains preset powerline"
+[[ "$content" == *"zline preset classic --transient"* ]] && assert_eq "has_preset" "has_preset" "Config contains preset classic"
 [[ "$content" == *"--shorten 1 --anchor git"* ]] && assert_eq "has_anchor" "has_anchor" "Config contains shorten and anchor options"
 
 # 2. Syntax check of generated file

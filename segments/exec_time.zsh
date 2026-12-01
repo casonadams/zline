@@ -25,7 +25,7 @@ _zline_format_duration() {
   typeset -i total_sec=dur
 
   if (( total_sec < 60 )); then
-    if (( total_sec < 10 || prec >= 2 )); then
+    if (( prec > 0 && ( total_sec < 10 || prec >= 2 ) )); then
       if (( prec >= 2 )); then
         local -i ms=$(( (dur - total_sec) * 100 ))
         local ms_str="$ms"

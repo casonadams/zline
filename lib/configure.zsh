@@ -1,5 +1,5 @@
 zline_generate_config() {
-  local style="${1:-powerline}"
+  local style="${1:-lean}"
   local transient="${2:-1}"
   local shorten="${3:-1}"
   local anchor="${4:-git}"
@@ -40,7 +40,7 @@ zline_configure() {
     -ascii=flags -nerdfont=flags \
     -transient=flags -no-transient=flags
 
-  local style="${opts[--style]:-powerline}"
+  local style="${opts[--style]:-lean}"
   local -i transient=1
   (( ${flags[(Ie)--no-transient]} > 0 )) && transient=0
   local -i shorten="${opts[--shorten]:-1}"
@@ -73,17 +73,17 @@ zline_configure() {
   fi
 
   print -P "2. Select visual preset:"
-  print "   1) Powerline (classic background blocks & arrows)"
-  print "   2) Lean (modern, flat, space-separated)"
-  print "   3) Rainbow (vivid high-contrast blocks)"
+  print "   1) Lean (flat, space-separated)"
+  print "   2) Classic (grey blocks in a frame)"
+  print "   3) Rainbow (colored blocks in a frame)"
   print "   4) Pure (minimalist two-line layout)"
   print -n "   Choice [1-4, default 1]: "
   read -r choice_preset
   case "$choice_preset" in
-    2) style="lean" ;;
+    2) style="classic" ;;
     3) style="rainbow" ;;
     4) style="pure" ;;
-    *) style="powerline" ;;
+    *) style="lean" ;;
   esac
 
   print -P "\n3. Enable transient prompt (collapse on Enter)?"

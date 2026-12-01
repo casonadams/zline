@@ -50,6 +50,9 @@ assert_eq "$REPLY" "4.23s" "Duration with precision 2 formats to 2 decimal place
 zline_segment_exec_time --min 1 --precision 2
 assert_eq "$_zline_ret_content" "4.23s" "Exec time segment respects --precision 2"
 
+zline_segment_exec_time --min 1 --precision 0
+assert_eq "$_zline_ret_content" "4s" "Exec time segment rounds down to whole seconds with --precision 0"
+
 # 3. Git Submodule Detection
 typeset sub_tmp=$(mktemp -d "${TMPDIR:-/tmp}/zline-submod.XXXXXX")
 mkdir -p "${sub_tmp}/real_git_dir"

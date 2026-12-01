@@ -91,6 +91,8 @@ You can customize prompt behavior using flags on `zline preset` or `zline style`
 | `--connect <solid\|dashed\|dotted\|char>` | None | Draws a connecting line (`─`, `┄`, `┈`) between left and right prompts on multiline layouts. |
 | `--connect-color <col>` | `8` | Color of the connecting line (default: `8` / grey). |
 | `--rprompt-line <1\|2>` | `1` | Embeds right prompt into line 1 via connecting line or keeps native RPROMPT on the input line. |
+| `--add-newline` | Off (On in every preset) | Prints a blank line before every prompt except the first, like p10k `POWERLEVEL9K_PROMPT_ADD_NEWLINE`. |
+| `--no-add-newline` | | Disables the blank line before prompts. |
 | `--title` | On | Automatically updates terminal window/tab title with current path and running commands. |
 | `--no-title` | Off | Disables terminal window/tab title updates. |
 | `--title-format <fmt>` | `%~` | Custom prompt format string for idle window titles. |
@@ -104,7 +106,7 @@ You can customize prompt behavior using flags on `zline preset` or `zline style`
 
 | Command | Description |
 | :--- | :--- |
-| `zline preset <name>` | Loads a built-in layout preset (`powerline`, `classic`, `lean`, `rainbow`, `pure`). |
+| `zline preset <name>` | Loads a built-in layout preset (`lean`, `classic`, `rainbow`, `pure`). |
 | `zline preset list` | Displays all available layout presets. |
 | `zline preset show <name>` | Dumps the full source definition of a preset. |
 | `zline style <name>` | Configures visual styling flags (`--transient`, `--ascii`, `--no-osc`, `--frame`, `--connect`). |

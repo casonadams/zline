@@ -78,6 +78,8 @@ _zline_parse_flags() {
         ;;
       --connect-color) shift; _zline_connect_color="$1" ;;
       --rprompt-line) shift; _zline_rprompt_line="$1" ;;
+      --add-newline) _zline_add_newline=1 ;;
+      --no-add-newline) _zline_add_newline=0 ;;
     esac
     shift
   done
@@ -101,18 +103,17 @@ zline() {
           local name="${f:t:r}"
           local desc="Custom preset"
           case "$name" in
-            powerline) desc="Classic background blocks joined by Powerline arrows" ;;
             classic) desc="Grey blocks with thin separators and a ╭─ ╰─ frame (p10k classic)" ;;
-            lean) desc="Modern, flat, space-separated layout" ;;
-            rainbow) desc="Vivid high-contrast colored blocks" ;;
-            pure) desc="Minimalist two-line layout" ;;
+            lean) desc="Flat, space-separated layout (p10k lean)" ;;
+            rainbow) desc="Per-segment colored blocks in a ╭─ ╰─ frame (p10k rainbow)" ;;
+            pure) desc="Minimalist two-line layout without icons (p10k pure)" ;;
           esac
           local name_pad="${(r:12:)name}"
           print -P "  %F{10}%B${name_pad}%b%f : ${desc}"
         done
         return 0
       elif [[ "$preset_name" == "show" ]]; then
-        local target="${1:-powerline}"
+        local target="${1:-lean}"
         local tf="${ZLINE_DIR}/themes/${target}.zsh"
         if [[ -r "$tf" ]]; then
           cat "$tf"
@@ -127,6 +128,8 @@ zline() {
         _zline_connect_char=""
         _zline_frame=""
         _zline_sep_soft_color=""
+        _zline_add_newline=0
+        _zline_icons=1
         source "$theme_file"
       else
         print -u2 -r -- "zline: unknown preset: $preset_name"

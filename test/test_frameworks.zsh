@@ -39,15 +39,16 @@ source "${REPO_ROOT}/zline.zsh"
 
 typeset list_out
 list_out=$(zline preset list)
-[[ "$list_out" == *"powerline"* ]] && assert_eq "has_pw" "has_pw" "zline preset list includes powerline"
+[[ "$list_out" == *"classic"* ]] && assert_eq "has_classic" "has_classic" "zline preset list includes classic"
+[[ "$list_out" != *"powerline"* ]] && assert_eq "no_pw" "no_pw" "zline preset list no longer includes powerline"
 [[ "$list_out" == *"lean"* ]] && assert_eq "has_lean" "has_lean" "zline preset list includes lean"
 
 typeset show_out
-show_out=$(zline preset show powerline)
+show_out=$(zline preset show classic)
 [[ "$show_out" == *'_zline_style="powerline"'* ]] && assert_eq "has_pw_style" "has_pw_style" "zline preset show displays configuration"
 
 # 4. Per-segment micro-profiling
-zline preset powerline --no-osc
+zline preset classic --no-osc
 zline init
 typeset prof_out
 prof_out=$(zline bench --profile 50)

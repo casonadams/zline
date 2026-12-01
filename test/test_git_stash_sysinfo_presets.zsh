@@ -60,7 +60,7 @@ typeset -i ram_ok=0
 assert_eq "$ram_ok" "1" "RAM segment executes cleanly"
 
 # 4. Built-in Structural Presets
-for p in powerline lean rainbow pure; do
+for p in classic lean rainbow pure; do
   zline preset "$p" --no-osc
   zline init
   typeset -i p_ok=0

@@ -55,10 +55,10 @@ bench_op() {
   print -P "${status_col}${bench_status}%f"
 }
 
-# 1. Warm synchronous prompt render (powerline preset)
-zline preset powerline --no-osc
+# 1. Warm synchronous prompt render (classic preset)
+zline preset classic --no-osc
 zline init
-bench_op "Sync Prompt Render (Powerline)" 1000 "< 2.50 ms" 2.50 "zline_render"
+bench_op "Sync Prompt Render (Classic)" 1000 "< 2.50 ms" 2.50 "zline_render"
 
 # 2. Warm synchronous prompt render (lean preset)
 zline preset lean --no-osc

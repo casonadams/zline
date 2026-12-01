@@ -23,29 +23,31 @@ Both numbers (`2`, `14`) and semantic names (`green`, `bright-cyan`) can be used
 
 ## 2. Visual Presets
 
-### Powerline
+The presets follow the Powerlevel10k profiles of the same name, mapped to Base16 colors, and print a blank line before every prompt except the first (`--no-add-newline` turns it off). `classic` and `rainbow` use the `powerline` renderer style: background blocks joined by arrow glyphs (`` U+E0B0 and `` U+E0B2).
+
+### Classic
 ```zsh
-zline preset powerline
+zline preset classic
 ```
-Uses background color blocks connected by Powerline arrow glyphs (`` U+E0B0 and `` U+E0B2).
+Grey blocks with thin separators inside a `╭─` / `╰─` frame. Like p10k classic there is no prompt character; `status` shows `✔` or the failing exit code.
 
 ### Lean
 ```zsh
 zline preset lean
 ```
-Modern flat layout with zero background blocks. Segments are separated by clean spaces.
+Flat layout with zero background blocks. The prompt character turns red on failure, so no status segment is shown.
 
 ### Rainbow
 ```zsh
 zline preset rainbow
 ```
-Vivid, high-contrast background blocks designed for rapid visual parsing.
+Per-segment background colors inside a `╭─` / `╰─` frame, without a prompt character, as in p10k rainbow.
 
 ### Pure
 ```zsh
 zline preset pure
 ```
-Minimalist two-line prompt inspired by Sindre Sorhus's Pure prompt.
+Minimalist two-line prompt without icons, modeled on Sindre Sorhus's Pure prompt.
 
 ---
 

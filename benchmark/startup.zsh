@@ -44,5 +44,5 @@ bench_startup() {
 bench_startup "Baseline (zsh -f exit)" 'zsh -f -c "exit" >/dev/null 2>&1'
 
 # 2. Full zline initialization
-bench_startup "Shell + Full zline init" "zsh -f -c 'source \"${REPO_ROOT}/zline.zsh\" && zline preset powerline --no-osc && zline init' >/dev/null 2>&1"
+bench_startup "Shell + Full zline init" "zsh -f -c 'source \"${REPO_ROOT}/zline.zsh\" && zline preset lean --no-osc && zline init' >/dev/null 2>&1"
 

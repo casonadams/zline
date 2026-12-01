@@ -45,7 +45,7 @@ plugins=(
 )
 zload "${plugins[@]}"
 
-zline preset powerline --transient
+zline preset lean --transient
 zline init
 ```
 
@@ -60,7 +60,7 @@ Add to your `~/.zshrc`:
 ```zsh
 source ~/.zline/zline.zsh
 
-zline preset powerline --transient
+zline preset lean --transient
 
 zline_left=(
   'dir --shorten 1 --alias github.com=gith --anchor git'
@@ -85,11 +85,12 @@ zline init
 
 | Preset | Description | Command |
 | :--- | :--- | :--- |
-| **Powerline** | Multi-colored background blocks with Powerline arrow glyphs (``, ``) | `zline preset powerline` |
 | **Classic** | Uniform grey blocks with thin separators and a `╭─` / `╰─` frame, like p10k classic | `zline preset classic` |
-| **Lean** | Modern, flat, space-separated layout with crisp foreground colors | `zline preset lean` |
-| **Rainbow** | High-contrast vivid blocks for rapid visual parsing | `zline preset rainbow` |
-| **Pure** | Minimalist two-line prompt inspired by Sindre Sorhus's Pure prompt | `zline preset pure` |
+| **Lean** | Flat, space-separated layout; the prompt character turns red on failure, like p10k lean | `zline preset lean` |
+| **Rainbow** | Per-segment colored blocks in a `╭─` / `╰─` frame, like p10k rainbow | `zline preset rainbow` |
+| **Pure** | Minimalist two-line prompt without icons, like p10k pure | `zline preset pure` |
+
+All presets print a blank line before every prompt except the first (`--no-add-newline` disables it). See [Migrating from p10k](docs/migrating-from-p10k.md#default-profile-alignment) for the exact segment mapping.
 
 List all presets with `zline preset list` or inspect preset code with `zline preset show <name>`.
 
@@ -106,7 +107,7 @@ Measured on macOS (Apple Silicon arm64, Zsh 5.9). Numbers vary a little with mac
 
 Benchmark                        Iterations       Per Op     Target   Status
 -------------------------------- ---------- ------------ ---------- --------
-Sync Prompt Render (Powerline)         1000      0.71 ms  < 2.50 ms PASS
+Sync Prompt Render (Classic)           1000      0.71 ms  < 2.50 ms PASS
 Sync Prompt Render (Lean)              1000      0.62 ms  < 2.00 ms PASS
 Directory Shortening & Anchor          1000      0.11 ms  < 0.40 ms PASS
 Synchronous Git HEAD Reader            1000     0.072 ms  < 0.40 ms PASS

@@ -27,7 +27,7 @@ assert_eq() {
 
 print -P "%F{14}Running Slice 20 Tests:%f"
 
-zline preset powerline --no-osc
+zline preset classic --no-osc
 zline_right=(time)
 zline init
 

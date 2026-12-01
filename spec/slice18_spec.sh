@@ -5,7 +5,7 @@ Describe 'zline rprompt line alignment'
     test_rprompt_line1() {
       _zline_rprompt_line=1
       _zline_osc=0
-      zline preset powerline --no-osc
+      zline preset classic --no-osc
       zline_right=(time)
       zline init
       COLUMNS=80

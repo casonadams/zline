@@ -15,9 +15,9 @@ _zline_transient_line_finish() {
   fi
   if (( _zline_transient_show_dir == 1 )); then
     local d="${_zline_dir_cache_res:-%~}"
-    PROMPT="%F{4}${d}%f %F{${_zline_transient_color}}${_zline_transient_symbol}%f "
+    PROMPT="${_zline_prompt_gap}%F{4}${d}%f %F{${_zline_transient_color}}${_zline_transient_symbol}%f "
   else
-    PROMPT="%F{${_zline_transient_color}}${_zline_transient_symbol}%f "
+    PROMPT="${_zline_prompt_gap}%F{${_zline_transient_color}}${_zline_transient_symbol}%f "
   fi
   RPROMPT=""
   zline_hook run line_finish

@@ -29,7 +29,7 @@ typeset res_ksh
 res_ksh=$(zsh -c "
   setopt ksh_arrays
   source '${REPO_ROOT}/zline.zsh'
-  zline preset powerline --no-osc
+  zline preset classic --no-osc
   zline init
   zline_render
   [[ -n \"\$PROMPT\" ]] && print 'ok'

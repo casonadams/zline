@@ -128,7 +128,7 @@ zload "${plugins[@]}"</div>
           </div>
           <div class="code-content">git clone https://github.com/casonadams/zline.git ~/.zline
 echo 'source ~/.zline/zline.zsh' &gt;&gt; ~/.zshrc
-echo 'zline preset powerline --transient' &gt;&gt; ~/.zshrc
+echo 'zline preset lean --transient' &gt;&gt; ~/.zshrc
 echo 'zline init' &gt;&gt; ~/.zshrc</div>
         </div>
       </section>
@@ -310,6 +310,11 @@ zline_right=(
                 <td>OSC On</td>
                 <td>Disables OSC 133 semantic prompt annotations and OSC 7 directory tracking.</td>
               </tr>
+              <tr>
+                <td><code>--add-newline</code> / <code>--no-add-newline</code></td>
+                <td>Off (On in every preset)</td>
+                <td>Prints a blank line before every prompt except the first, like p10k <code>PROMPT_ADD_NEWLINE</code>.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -332,28 +337,23 @@ zline_right=(
             </thead>
             <tbody>
               <tr>
-                <td><strong>Powerline</strong></td>
-                <td>Classic solid block backgrounds with interlocking arrow glyphs.</td>
-                <td><code>zline preset powerline</code></td>
-              </tr>
-              <tr>
                 <td><strong>Classic</strong></td>
                 <td>Uniform grey blocks with thin separators and a <code>╭─</code> / <code>╰─</code> frame, modeled on Powerlevel10k classic.</td>
                 <td><code>zline preset classic</code></td>
               </tr>
               <tr>
                 <td><strong>Lean</strong></td>
-                <td>Minimalist two-line prompt with pure colors and zero background blocks.</td>
+                <td>Flat two-line prompt; the prompt character turns red on failure, like Powerlevel10k lean.</td>
                 <td><code>zline preset lean</code></td>
               </tr>
               <tr>
                 <td><strong>Rainbow</strong></td>
-                <td>Vibrant rounded pill segments with distinct functional color grouping.</td>
+                <td>Per-segment colored blocks in a <code>╭─</code> / <code>╰─</code> frame, like Powerlevel10k rainbow.</td>
                 <td><code>zline preset rainbow</code></td>
               </tr>
               <tr>
                 <td><strong>Pure</strong></td>
-                <td>Clean, uncluttered, prompt-symbol-first modern aesthetic.</td>
+                <td>Minimalist two-line prompt without icons, like Powerlevel10k pure.</td>
                 <td><code>zline preset pure</code></td>
               </tr>
             </tbody>
@@ -537,7 +537,7 @@ zline_right=(
               </div>
               <p class="segment-card-desc">Execution duration of last command with minimum threshold gating and decimal precision controls.</p>
             </div>
-            <div class="segment-card-flags">--min 2 | --precision 2</div>
+            <div class="segment-card-flags">--min 2 | --precision 0|1|2</div>
           </div>
 
           <div class="segment-card" data-category="system" data-name="prompt_char" data-keywords="symbol prompt char arrow vicmd error root">

@@ -14,7 +14,10 @@ Migrating from Powerlevel10k to `zline` replaces up to 1,600 lines of `~/.p10k.z
 | `typeset -g POWERLEVEL9K_VCS_CLEAN_FOREGROUND=2` | `git --clean 2` |
 | `typeset -g POWERLEVEL9K_VCS_MODIFIED_FOREGROUND=3` | `git --dirty 3` |
 | `typeset -g POWERLEVEL9K_STATUS_OK=false` | `status --hide-zero` |
+| `typeset -g POWERLEVEL9K_STATUS_OK=true` | `status --show-zero` |
 | `typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_THRESHOLD=2` | `exec_time --min 2` |
+| `typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_PRECISION=0` | `exec_time --precision 0` |
+| `typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=true` | `zline style <style> --add-newline` |
 | `typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=always` | `zline style <style> --transient` |
 | `typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet` | Not needed: `source zline.zsh` + `zline init` takes under 10 ms |
 
@@ -22,14 +25,16 @@ Migrating from Powerlevel10k to `zline` replaces up to 1,600 lines of `~/.p10k.z
 
 ## Default Profile Alignment
 
-The built-in presets follow the layout of the profiles offered by `p10k configure`. Colors are intentionally Base16 (ANSI 0-15) instead of p10k's 256-color values, so they follow your terminal theme.
+The built-in presets follow the shipped `config/p10k-*.zsh` profiles. Colors are intentionally Base16 (ANSI 0-15, following p10k's `lean_8colors` mapping) instead of p10k's 256-color values, so they follow your terminal theme. Like `POWERLEVEL9K_PROMPT_ADD_NEWLINE=true`, each prints a blank line before every prompt except the first; directories are shown in full and only shortened when the prompt does not fit.
 
 | p10k profile | `zline` preset | Notes |
 | :--- | :--- | :--- |
-| lean | `lean` | Same left layout; right side shows `status`, `exec_time` (3 s), `jobs`, `direnv`, `venv` |
-| classic | `classic` | Grey Base16 blocks (color 8), thin sub-separators, `╭─`/`╰─` frame with connecting line; segments as in `lean`. `powerline` is the colored-block variant |
-| rainbow | `rainbow` | Per-segment block colors, same right-side segments as `lean` |
-| pure | `pure` | `user_host` (SSH/root only), `dir`, `git`, `exec_time` (5 s) on line 1; `venv` and prompt char on line 2 |
+| lean | `lean` | `dir`, `git` / green-or-red prompt char; right: `exec_time` (3 s, whole seconds), `jobs`, `direnv`, `venv`, `user_host` (SSH/root only), `nix_shell`. No `status`: p10k lean disables plain error codes because the prompt char turns red |
+| classic | `classic` | Grey Base16 blocks (color 8), thin sub-separators, `╭─`/`╰─` frame, no prompt char; right side starts with `status` (`✔` or the exit code), then the `lean` segments |
+| rainbow | `rainbow` | Per-segment block colors in the same frame, no prompt char; `status` is green `✔` on black or yellow code on red |
+| pure | `pure` | No icons; `user_host` (SSH/root only), `dir`, grey `git`, `exec_time` (5 s) on line 1; `venv` and magenta prompt char on line 2 |
+
+Not replicated: p10k's per-state git colors (untracked in blue), pipe-status (`1\|0`), and whole-unit hour formatting (`1h 2m 3s`).
 
 p10k enables many more right-side segments by default (`asdf`, `nvm`, `kubecontext`, `aws`, `terraform`, ...). Add them to `zline_right` as needed.
 
@@ -57,7 +62,7 @@ typeset -g POWERLEVEL9K_VCS_MODIFIED_FOREGROUND=3
 # ~/.zshrc
 source ~/.zline/zline.zsh
 
-zline preset powerline --transient
+zline preset lean --transient
 
 zline_left=(
   'dir --shorten 1 --anchor git --color 4'

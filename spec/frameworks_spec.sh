@@ -4,7 +4,7 @@ Describe 'zline framework compatibility and profiling'
   Describe 'preset inspection'
     It 'lists available presets'
       When call zline preset list
-      The output should include "powerline"
+      The output should include "classic"
       The output should include "lean"
     End
   End

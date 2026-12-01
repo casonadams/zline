@@ -50,8 +50,8 @@ typeset -F lean_per_ms=$(( (t1 - t0) * 1000.0 / 500.0 ))
 typeset speedup_lean=$(printf "%.0fx faster" "$(( subshell_per_ms / lean_per_ms ))")
 printf "%-32s %10d %10.3f ms %12s\n" "zline (Lean Preset)" 500 "$lean_per_ms" "$speedup_lean"
 
-# 4. zline Powerline Preset
-zline preset powerline --no-osc
+# 4. zline Classic Preset
+zline preset classic --no-osc
 zline init
 t0=$EPOCHREALTIME
 for (( i = 1; i <= 500; i++ )); do
@@ -60,7 +60,7 @@ done
 t1=$EPOCHREALTIME
 typeset -F power_per_ms=$(( (t1 - t0) * 1000.0 / 500.0 ))
 typeset speedup_power=$(printf "%.0fx faster" "$(( subshell_per_ms / power_per_ms ))")
-printf "%-32s %10d %10.3f ms %12s\n" "zline (Powerline Preset)" 500 "$power_per_ms" "$speedup_power"
+printf "%-32s %10d %10.3f ms %12s\n" "zline (Classic Preset)" 500 "$power_per_ms" "$speedup_power"
 
 # 5. External prompts if installed
 if (( $+commands[starship] )); then

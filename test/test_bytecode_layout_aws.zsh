@@ -46,14 +46,14 @@ zline_segment_aws
 assert_eq "$_zline_ret_content" "" "AWS segment is empty when not in AWS context"
 
 # 4. Frame connectors
-zline preset powerline --frame left --no-osc
+zline preset classic --frame left --no-osc
 zline init
 [[ "$PROMPT" == *"╭─"* ]] && assert_eq "has_top_frame" "has_top_frame" "Frame connector top glyph rendered"
 [[ "$PROMPT" == *"╰─"* ]] && assert_eq "has_bot_frame" "has_bot_frame" "Frame connector bottom glyph rendered"
 _zline_frame="none"
 
 # 5. Responsive truncation
-zline preset powerline --no-osc
+zline preset classic --no-osc
 zline_right=(time)
 _zline_rprompt_line=2
 zline init

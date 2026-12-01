@@ -18,11 +18,10 @@ _zline() {
   )
 
   local -a presets=(
-    'powerline:Classic background blocks with Powerline arrow glyphs'
     'classic:Grey blocks with thin separators and a frame (p10k classic)'
-    'lean:Modern, flat, space-separated layout'
-    'rainbow:High-contrast vivid color blocks'
-    'pure:Minimalist two-line prompt'
+    'lean:Flat, space-separated layout (p10k lean)'
+    'rainbow:Per-segment color blocks in a frame (p10k rainbow)'
+    'pure:Minimalist two-line prompt without icons (p10k pure)'
     'list:List all available presets with descriptions'
     'show:Display the configuration code of a preset'
   )
@@ -48,6 +47,8 @@ _zline() {
             '--connect[Select prompt line connection style]:style:(solid dashed dotted none)' \
             '--connect-color[Color for line connector glyphs]:color:(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15)' \
             '--rprompt-line[Right prompt line placement]:line:(1 2)' \
+            '--add-newline[Print a blank line before each prompt]' \
+            '--no-add-newline[Do not print a blank line before prompts]' \
             '--icons[Enable icons in segments]' \
             '--no-icons[Disable icons across all segments]' \
             '--hyperlinks[Enable OSC 8 terminal hyperlinks]' \
@@ -67,7 +68,7 @@ _zline() {
           ;;
         style)
           _arguments \
-            '1:style:(powerline classic lean rainbow pure)' \
+            '1:style:(powerline lean rainbow)' \
             '--transient[Enable transient prompt]' \
             '--transient-dir[Enable transient prompt retaining directory]' \
             '--no-transient[Disable transient prompt]' \
@@ -78,6 +79,8 @@ _zline() {
             '--connect[Select prompt line connection style]:style:(solid dashed dotted none)' \
             '--connect-color[Color for line connector glyphs]:color:(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15)' \
             '--rprompt-line[Right prompt line placement]:line:(1 2)' \
+            '--add-newline[Print a blank line before each prompt]' \
+            '--no-add-newline[Do not print a blank line before prompts]' \
             '--icons[Enable icons in segments]' \
             '--no-icons[Disable icons across all segments]' \
             '--hyperlinks[Enable OSC 8 terminal hyperlinks]' \
@@ -99,7 +102,7 @@ _zline() {
           ;;
         configure)
           _arguments \
-            '--style[Set preset style]:style:(powerline classic lean rainbow pure)' \
+            '--style[Set preset style]:style:(lean classic rainbow pure)' \
             '--shorten[Set path shortening level]:level:(0 1 2)' \
             '--anchor[Set Git anchor]:anchor:(git none)' \
             '--transient[Enable transient prompt]' \

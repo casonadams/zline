@@ -33,8 +33,22 @@ zline_segment_status
 assert_eq "$_zline_ret_content" "" "Status segment hides 0 exit code by default"
 
 zline_segment_status --show-zero
-assert_eq "$_zline_ret_content" "0" "Status segment shows 0 when --show-zero passed"
+assert_eq "$_zline_ret_content" $'\u2714' "Status segment shows a check mark when --show-zero passed"
 assert_eq "$_zline_ret_fg" "10" "Status 0 foreground color is green (10)"
+
+_zline_mode="ascii"
+zline_segment_status --show-zero
+assert_eq "$_zline_ret_content" "0" "Status segment shows 0 on success in ASCII mode"
+_zline_mode="nerdfont"
+
+_zline_is_pl=1
+zline_segment_status --show-zero --fg 3 --bg 1 --ok 2 --ok-bg 0
+assert_eq "$_zline_ret_fg/$_zline_ret_bg" "2/0" "Status success uses --ok and --ok-bg in powerline modes"
+_zline_last_exit_code=1
+zline_segment_status --show-zero --fg 3 --bg 1 --ok 2 --ok-bg 0
+assert_eq "$_zline_ret_fg/$_zline_ret_bg" "3/1" "Status failure keeps --fg and --bg in powerline modes"
+_zline_is_pl=0
+_zline_last_exit_code=0
 
 _zline_last_exit_code=1
 zline_segment_status
@@ -123,7 +137,7 @@ assert_eq "$_zline_ret_fg" "6" "K8s segment color is cyan (6)"
 rm -f "$test_kcfg"
 
 # 7. Style presets
-for preset in lean powerline rainbow pure; do
+for preset in lean classic rainbow pure; do
   zline preset "$preset" --no-osc
   zline init
   [[ -n "$PROMPT" ]] && assert_eq "ok" "ok" "Preset '${preset}' initialized successfully"

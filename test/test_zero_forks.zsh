@@ -53,7 +53,7 @@ done
 assert_eq "$subshell_count" "0" "Static analysis: 0 subshells found in synchronous render path"
 
 # 2. Runtime subshell level verification
-zline preset powerline --no-osc
+zline preset classic --no-osc
 zline init
 
 typeset -i pre_subshell=$ZSH_SUBSHELL

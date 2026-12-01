@@ -27,7 +27,7 @@ assert_eq() {
 print -P "%F{14}Running ZLE Safety & Cursor Alignment Audit:%f"
 
 # 1. Audit all 4 structural presets for visual width and line integrity
-typeset -a presets=(powerline lean rainbow pure)
+typeset -a presets=(classic lean rainbow pure)
 local p
 for p in "${presets[@]}"; do
   zline preset "$p" --no-osc
@@ -52,7 +52,7 @@ for p in "${presets[@]}"; do
 done
 
 # 2. OSC 133 & OSC 8 zero-width isolation audit
-zline preset powerline --hyperlinks
+zline preset classic --hyperlinks
 _zline_osc=1
 _zline_osc_hyperlinks=1
 zline init
@@ -64,7 +64,7 @@ local -i osc_len=$REPLY
 
 _zline_osc=0
 _zline_osc_hyperlinks=0
-zline_render
+COLUMNS=100 zline_render
 local top_plain="${PROMPT%%$'\n'*}"
 _zline_visual_len "$top_plain"
 local -i plain_len=$REPLY

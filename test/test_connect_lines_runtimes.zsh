@@ -55,7 +55,7 @@ assert_eq "$_zline_ret_content" "8.0.204" "Dotnet segment reads global.json"
 rm -f global.json
 
 # 5. Connection lines
-zline preset powerline --connect "·" --frame left --no-osc
+zline preset classic --connect "·" --frame left --no-osc
 zline_right=(time)
 zline init
 COLUMNS=80 zline_render

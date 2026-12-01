@@ -27,13 +27,13 @@ LINE_TO_ADD="source ${INSTALL_DIR}/zline.zsh"
 
 if [ -f "$ZSHRC" ]; then
   if ! grep -q "zline.zsh" "$ZSHRC" 2>/dev/null; then
-    printf "\n# zline prompt engine\n%s\nzline preset powerline --transient\nzline init\n" "$LINE_TO_ADD" >> "$ZSHRC"
+    printf "\n# zline prompt engine\n%s\nzline preset lean --transient\nzline init\n" "$LINE_TO_ADD" >> "$ZSHRC"
     printf "    Added zline configuration to %s\n" "$ZSHRC"
   else
     printf "    zline is already configured in %s\n" "$ZSHRC"
   fi
 else
-  printf "# zline prompt engine\n%s\nzline preset powerline --transient\nzline init\n" "$LINE_TO_ADD" >> "$ZSHRC"
+  printf "# zline prompt engine\n%s\nzline preset lean --transient\nzline init\n" "$LINE_TO_ADD" >> "$ZSHRC"
   printf "    Created %s with zline configuration\n" "$ZSHRC"
 fi
 

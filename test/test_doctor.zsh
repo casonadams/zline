@@ -27,7 +27,7 @@ assert_eq() {
 print -P "%F{14}Running Doctor Tests:%f"
 
 # 1. Doctor runs cleanly on standard installation
-zline preset powerline --no-osc
+zline preset classic --no-osc
 zline init
 
 doctor_output=$(zline doctor)

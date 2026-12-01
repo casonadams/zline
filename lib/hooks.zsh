@@ -54,8 +54,14 @@ _zline_on_chpwd() {
   zline_hook run chpwd "$@"
 }
 
+typeset -gi _zline_precmd_count=0
+typeset -g _zline_prompt_gap=""
+
 _zline_on_precmd() {
   typeset -g _zline_last_exit_code=$?
+  _zline_prompt_gap=""
+  (( _zline_add_newline && _zline_precmd_count > 0 )) && _zline_prompt_gap=$'\n'
+  (( _zline_precmd_count += 1 ))
   zline_hook run precmd "$@"
   zline_render
 }

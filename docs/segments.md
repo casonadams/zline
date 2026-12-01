@@ -77,9 +77,10 @@ status --hide-zero --color 9
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `--hide-zero` | Default | Hides status badge when exit code is 0. |
-| `--show-zero` | Off | Explicitly renders `0` in green on success. |
+| `--show-zero` | Off | Renders a green `✔` on success (`0` in ASCII mode). |
 | `--color <col>` | `9` (red) | Color for non-zero exit codes. |
 | `--ok <col>` | `10` (green) | Color when exit code is 0 (with `--show-zero`). |
+| `--ok-bg <col>` | `--bg` or `2` | Background color when exit code is 0 (in powerline/rainbow modes). |
 | `--signal` | Off | Translates signal exit codes (129–156) into signal names (e.g. `SIGINT`, `SIGKILL`). |
 
 ---
@@ -95,7 +96,7 @@ exec_time --min 2 --color 11
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `--min <N>` | `2` | Minimum duration in seconds before displaying execution time. |
-| `--precision <N>` | `1` | Decimal precision for execution duration (`1` or `2`). |
+| `--precision <N>` | `1` | Decimal places for durations under a minute (`0` for whole seconds, `1`, or `2`). |
 | `--color <col>` | `11` (yellow) | Text/badge color. |
 
 ---

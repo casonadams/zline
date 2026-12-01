@@ -17,7 +17,7 @@ class Zline < Formula
     <<~EOS
       To activate zline, add the following to your ~/.zshrc:
         source #{opt_pkgshare}/zline.zsh
-        zline preset powerline --transient
+        zline preset lean --transient
         zline init
     EOS
   end

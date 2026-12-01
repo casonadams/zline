@@ -31,7 +31,7 @@ _zline_mode="nerdfont"
 _zline_icons=1
 
 # 1. Same-background neighbours get the thin separator, different ones the solid arrow
-zline preset powerline --no-osc
+zline preset classic --no-osc
 zline_left=( 'text --bg 8 --fg 7 a' 'text --bg 8 --fg 7 b' 'text --bg 4 --fg 7 c' )
 zline_right=( 'text --bg 8 --fg 7 a' 'text --bg 8 --fg 7 b' 'text --bg 4 --fg 7 c' )
 zline_compile
@@ -52,17 +52,39 @@ typeset has_soft_color=0
 assert_eq "$has_soft_color" "1" "soft separator uses _zline_sep_soft_color"
 _zline_sep_soft_color=""
 
-# 3. classic preset: frame, connecting line, grey blocks
+# 3. classic preset: frame without connecting line (p10k default), grey blocks, blank line
+zline preset classic --no-osc --connect solid
 zline preset classic --no-osc
 assert_eq "$_zline_frame" "full" "classic enables the full frame"
-assert_eq "$_zline_connect_char" "─" "classic enables the connecting line"
+assert_eq "$_zline_connect_char" "" "classic leaves the gap unconnected like p10k"
 assert_eq "$_zline_style" "powerline" "classic reuses the powerline renderer"
+assert_eq "$_zline_add_newline" "1" "classic adds a blank line before prompts"
 
 # 4. Switching presets resets what classic set
 zline preset lean --no-osc
 assert_eq "$_zline_frame" "" "frame is cleared when switching away from classic"
 assert_eq "$_zline_sep_soft_color" "" "soft separator color is cleared when switching away from classic"
-assert_eq "$_zline_connect_char" "" "connecting line is cleared when switching away from classic"
+
+# 4b. pure disables icons; switching away restores them; flags still override
+zline preset pure --no-osc
+assert_eq "$_zline_icons" "0" "pure disables segment icons like p10k pure"
+zline preset lean --no-osc
+assert_eq "$_zline_icons" "1" "icons are restored when switching away from pure"
+zline preset lean --no-osc --no-add-newline
+assert_eq "$_zline_add_newline" "0" "--no-add-newline overrides the preset"
+
+# 4c. The blank line is skipped on the first prompt and added before later ones
+zline preset lean --no-osc
+zline_left=( 'text x' ) zline_right=()
+zline_compile
+_zline_precmd_count=0
+_zline_on_precmd
+assert_eq "${PROMPT[1]}" "%" "first prompt has no leading blank line"
+_zline_on_precmd
+assert_eq "${PROMPT[1]}" $'\n' "later prompts start with a blank line"
+_zline_add_newline=0
+_zline_on_precmd
+assert_eq "${PROMPT[1]}" "%" "no blank line when add-newline is off"
 
 # 5. git foreground follows status when bg is fixed, stays 0 when bg is derived
 _zline_git_cache_valid=1
