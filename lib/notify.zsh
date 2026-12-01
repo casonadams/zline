@@ -19,6 +19,7 @@ _zline_notify_precmd() {
   if (( _zline_last_duration >= _zline_notify_threshold )) && [[ -n "$_zline_notify_last_cmd" ]]; then
     local cmd="${_zline_notify_last_cmd[1,40]}"
     local dur_str
+    _zline_load_segment exec_time
     _zline_format_duration "$_zline_last_duration" 1
     dur_str="$REPLY"
     local status_str="exit ${_zline_last_exit_code:-0}"

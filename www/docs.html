@@ -143,7 +143,7 @@ echo 'zline init' &gt;&gt; ~/.zshrc</div>
           </div>
           <div class="feature-card">
             <h3>Compile Once, Render Microseconds</h3>
-            <p>When <code>zline init</code> runs, token arrays are compiled into direct function pointers, eliminating <code>zparseopts</code> and argument-parsing overhead at prompt render time.</p>
+            <p>When <code>zline init</code> runs, each configured segment becomes one generated function with pre-split arguments and inlined built-in code. Segment files, CLI-only commands, and the Git worker load only when needed.</p>
           </div>
           <div class="feature-card">
             <h3>Async Background Worker</h3>

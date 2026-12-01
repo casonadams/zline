@@ -103,6 +103,17 @@ typeset below_thresh_output
 below_thresh_output="$(_zline_notify_precmd)"
 assert_eq "$below_thresh_output" "" "No notification emitted when duration < threshold"
 
+# 4b. Through the real hook sequence the finished command's own duration is used
+zmodload zsh/datetime
+_zline_notify_threshold=10
+_zline_on_preexec "make build"
+_zline_cmd_start_time=$(( EPOCHREALTIME - 20 ))
+typeset hook_output
+hook_output="$(_zline_on_precmd)"
+typeset has_build=0
+[[ "$hook_output" == *"make build: finished in 20"* ]] && has_build=1
+assert_eq "$has_build" "1" "precmd notifies with the duration of the command that just finished"
+
 _zline_notify_enabled=0
 _zline_notify_force=0
 

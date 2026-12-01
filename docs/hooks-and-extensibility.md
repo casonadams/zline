@@ -16,11 +16,13 @@ zline_hook add <event> <function_name>
 | :--- | :--- | :--- |
 | `chpwd` | Directory change (`cd`) | Triggered when `$PWD` changes. Ideal for path calculations, Git root detection, and environment discovery. |
 | `preexec` | Command execution | Triggered before a user command begins. Receives the command string in `$1`. |
-| `precmd` | Prompt assembly | Triggered before the prompt is rendered. Exit status is stored in `$_zline_last_exit_code`. |
+| `precmd` | Prompt assembly | Triggered before the prompt is rendered. Exit status is stored in `$_zline_last_exit_code` and the finished command's duration in `$_zline_last_duration` before any hook runs. |
 | `keymap_select` | ZLE Vi-mode toggle | Triggered when switching between insert (`main`) and normal (`vicmd`) mode. |
 | `pre_render` | Prompt rendering start | Triggered immediately before segments are assembled. |
 | `post_render` | Prompt rendering finish | Triggered after `PROMPT` and `RPROMPT` are assigned. |
 | `zshexit` | Shell termination | Triggered on shell exit to clean up workers and file descriptors. |
+
+Hooks run in registration order. `zline_hook add` and `zline_hook remove` rebuild a flat dispatch function for the event, so running hooks costs one call per callback.
 
 ---
 
@@ -44,6 +46,8 @@ zline_segment_mybadge() {
 zline_left=(dir git mybadge newline prompt_char)
 zline init
 ```
+
+Custom segments are called live, so redefining one takes effect on the next prompt. Defining a function with a built-in name (for example `zline_segment_git`) before `zline init` replaces the built-in; built-in code is inlined at `zline init`, so a later redefinition needs another `zline init`.
 
 ---
 

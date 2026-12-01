@@ -4,20 +4,6 @@ typeset -g _zline_dir_cache_pwd=""
 typeset -g _zline_dir_cache_opts=""
 typeset -g _zline_dir_cache_res=""
 
-_zline_find_git_root() {
-  emulate -L zsh
-  local cur="$1"
-  while [[ "$cur" != "/" && -n "$cur" ]]; do
-    if [[ -e "${cur}/.git" ]]; then
-      REPLY="$cur"
-      return 0
-    fi
-    cur="${cur:h}"
-  done
-  REPLY=""
-  return 1
-}
-
 _zline_find_project_root() {
   emulate -L zsh
   local cur="$1"

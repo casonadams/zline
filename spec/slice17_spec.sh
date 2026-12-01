@@ -1,5 +1,6 @@
 Describe 'zline stash and curated presets'
   Include ./zline.zsh
+  Before '_zline_load_segment git'
 
   Describe 'stash details'
     It 'formats stash badge'

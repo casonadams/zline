@@ -429,7 +429,7 @@ Displays configuration source of specified preset.
 Configures visual styling (\fB--transient\fR, \fB--transient-dir\fR, \fB--ascii\fR, \fB--no-icons\fR, \fB--no-osc\fR, \fB--notify\fR, \fB--add-newline\fR, \fB--no-add-newline\fR).
 .TP
 \fBzline init\fR
-Compiles segments and initializes hooks.
+Loads the configured segments, generates one function per segment, and initializes hooks; starts the Git worker only when the \fBgit\fR segment is configured. Run it again after redefining a built-in \fBzline_segment_\fR\fIname\fR function.
 .TP
 \fBzline bench\fR [\fB--profile\fR] [\fB--startup\fR] [\fIiterations\fR]
 Runs execution latency benchmark, shell startup benchmark, or segment micro-profiling over \fIiterations\fR (default: 1000).

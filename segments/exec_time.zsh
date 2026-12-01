@@ -1,24 +1,3 @@
-zmodload -F zsh/datetime p:EPOCHREALTIME 2>/dev/null
-
-typeset -F _zline_cmd_start_time=0.0
-typeset -F _zline_last_duration=0.0
-
-_zline_exec_time_preexec() {
-  _zline_cmd_start_time=$EPOCHREALTIME
-}
-
-_zline_exec_time_precmd() {
-  if (( _zline_cmd_start_time > 0.0 )); then
-    _zline_last_duration=$(( EPOCHREALTIME - _zline_cmd_start_time ))
-    _zline_cmd_start_time=0.0
-  else
-    _zline_last_duration=0.0
-  fi
-}
-
-zline_hook add preexec _zline_exec_time_preexec
-zline_hook add precmd _zline_exec_time_precmd
-
 _zline_format_duration() {
   typeset -F dur="$1"
   local -i prec="${2:-1}"

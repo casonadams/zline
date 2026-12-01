@@ -1,5 +1,6 @@
 Describe 'zline p10k feature parity'
   Include ./zline.zsh
+  Before '_zline_load_segment git; _zline_load_segment dir'
 
   Describe 'text segment'
     It 'renders text'

@@ -16,26 +16,56 @@ source "${ZLINE_DIR}/lib/render.zsh"
 source "${ZLINE_DIR}/lib/worker.zsh"
 source "${ZLINE_DIR}/lib/osc.zsh"
 source "${ZLINE_DIR}/lib/transient.zsh"
-source "${ZLINE_DIR}/lib/doctor.zsh"
-source "${ZLINE_DIR}/lib/configure.zsh"
-source "${ZLINE_DIR}/lib/compile.zsh"
-source "${ZLINE_DIR}/lib/migrate.zsh"
 source "${ZLINE_DIR}/lib/title.zsh"
 source "${ZLINE_DIR}/lib/notify.zsh"
-source "${ZLINE_DIR}/lib/update.zsh"
-source "${ZLINE_DIR}/lib/compare.zsh"
 
-source "${ZLINE_DIR}/segments/dir.zsh"
-source "${ZLINE_DIR}/segments/git.zsh"
-source "${ZLINE_DIR}/segments/exec_time.zsh"
-source "${ZLINE_DIR}/segments/status.zsh"
+# Segments are sourced on first use: by zline_compile for configured segments, or
+# by these stubs when called directly. A user-defined zline_segment_* always wins.
+typeset -gA _zline_segment_stubs=()
 
-for _zline_seg in "${ZLINE_DIR}"/segments/*.zsh(N); do
-  local _zline_seg_name="${_zline_seg:t:r}"
-  [[ "$_zline_seg_name" == "dir" || "$_zline_seg_name" == "git" || "$_zline_seg_name" == "exec_time" || "$_zline_seg_name" == "status" ]] && continue
-  eval "zline_segment_${_zline_seg_name}() { unfunction zline_segment_${_zline_seg_name}; source '${_zline_seg:A}'; zline_segment_${_zline_seg_name} \"\$@\"; }"
-done
-unset _zline_seg _zline_seg_name
+_zline_load_segment() {
+  emulate -L zsh
+  local file="${_zline_segment_stubs[$1]}"
+  [[ -z "$file" ]] && return 0
+  unset "_zline_segment_stubs[$1]"
+  [[ "${functions[zline_segment_$1]}" == *"_zline_load_segment $1 "* ]] || return 0
+  source "$file"
+  [[ "${functions[zline_segment_$1]}" != *"_zline_load_segment $1 "* ]]
+}
+
+() {
+  emulate -L zsh
+  local file name
+  for file in "${ZLINE_DIR}"/segments/*.zsh(N); do
+    name="${file:t:r}"
+    _zline_segment_stubs[$name]="$file"
+    functions[zline_segment_$name]="_zline_load_segment $name && zline_segment_$name \"\$@\""
+  done
+}
+
+typeset -gA _zline_lib_stubs=(
+  zline_doctor doctor zline_configure configure zline_generate_config configure
+  zline_compile_file compile zline_compile_all compile zline_clean_compiled compile
+  zline_migrate migrate zline_update update zline_compare compare
+)
+
+_zline_load_lib() {
+  emulate -L zsh
+  local fn
+  for fn in ${(k)_zline_lib_stubs[(R)$1]}; do
+    unset "_zline_lib_stubs[$fn]"
+    unfunction "$fn"
+  done
+  source "${ZLINE_DIR}/lib/$1.zsh"
+}
+
+() {
+  emulate -L zsh
+  local fn
+  for fn in ${(k)_zline_lib_stubs}; do
+    functions[$fn]="_zline_load_lib ${_zline_lib_stubs[$fn]} && $fn \"\$@\""
+  done
+}
 
 _zline_parse_flags() {
   emulate -L zsh
@@ -149,7 +179,7 @@ zline() {
       (( _zline_user_ps )) && setopt prompt_subst
       zline_compile
       _zline_hooks_install
-      _zline_worker_start
+      (( ${_zline_compiled_left_names[(Ie)git]} || ${_zline_compiled_right_names[(Ie)git]} )) && _zline_worker_start
       _zline_transient_install
       zline_render
       ;;

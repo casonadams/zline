@@ -1,5 +1,6 @@
 Describe 'zline directory segment'
   Include ./zline.zsh
+  Before '_zline_load_segment dir'
 
   It 'shortens intermediate path components'
     typeset -a test_aliases=()

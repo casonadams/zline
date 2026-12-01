@@ -1,5 +1,6 @@
 Describe 'zline git segment'
   Include ./zline.zsh
+  Before '_zline_load_segment git'
 
   It 'reads current branch synchronously'
     When call _zline_git_read_head "$PWD"

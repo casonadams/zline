@@ -7,6 +7,8 @@ SCRIPT_DIR="${${(%):-%x}:A:h}"
 REPO_ROOT="${SCRIPT_DIR:h}"
 
 source "${REPO_ROOT}/zline.zsh"
+_zline_load_segment git
+_zline_load_segment dir
 _zline_osc=0
 
 typeset -i passed=0

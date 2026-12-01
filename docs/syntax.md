@@ -126,5 +126,6 @@ You can customize prompt behavior using flags on `zline preset` or `zline style`
 
 ## 6. Execution Model
 
-- **Compile Once**: When `zline init` runs, it tokenizes all arguments into internal arrays once during shell launch (< 0.2 ms).
-- **Zero-Cost Renders**: On every Enter keystroke, `zline` does **zero** flag parsing and **zero** subshell forks, directly invoking the pre-compiled segment handlers in microseconds.
+- **Lazy Loading**: Segment files load only when a configured segment (or a direct `zline_segment_<name>` call) needs them, and CLI-only commands (`doctor`, `configure`, `migrate`, `update`, `compare`, `compile`) load on first use. The Git worker starts only when the `git` segment is configured.
+- **Compile Once**: When `zline init` runs, it tokenizes all arguments once and generates one flat function per configured segment with its arguments pre-split and built-in segment code inlined.
+- **Zero-Cost Renders**: On every Enter keystroke, `zline` does **zero** argument tokenizing and **zero** subshell forks, calling the generated segment functions directly. Redefining a built-in `zline_segment_<name>` after `zline init` takes effect on the next `zline init`; custom segments are always called live.

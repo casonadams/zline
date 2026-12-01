@@ -128,6 +128,23 @@ assert_eq "$_zline_ret_content" "8.0.200" "dotnet reads .tool-versions"
 
 rm -f .tool-versions
 
+# 5b. venv precedence: any .python-version up the tree beats a nearer .tool-versions,
+# and only the nearest .tool-versions is read
+unset VIRTUAL_ENV CONDA_DEFAULT_ENV POETRY_ACTIVE
+mkdir -p venv_case/inner
+print "3.11.9" > venv_case/.python-version
+print "python 3.12.2" > venv_case/inner/.tool-versions
+cd venv_case/inner
+zline_segment_venv
+assert_eq "$_zline_ret_content" "3.11.9" "venv prefers a farther .python-version over a nearer .tool-versions"
+rm -f ../.python-version
+print "nodejs 20.10.0" > .tool-versions
+print "python 3.10.1" > ../.tool-versions
+zline_segment_venv
+assert_eq "$_zline_ret_content" "" "venv reads only the nearest .tool-versions"
+cd ../..
+rm -rf venv_case
+
 # 6. Documentation completeness
 typeset man_content
 man_content="$(< "${REPO_ROOT}/man/man1/zline.1")"
