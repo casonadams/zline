@@ -61,6 +61,22 @@ typeset clean_p2="${PROMPT//\%F\{*\}/}"
 clean_p2="${clean_p2//\%f/}"
 assert_eq "$clean_p2" "<<BAR>> " "universal format function processes segment"
 
+# 4b. Compiled segment calls follow redefinitions and late-defined segments
+zline_segment_late() { _zline_ret_content="v1" }
+zline_left=( late )
+zline init
+zline_render
+assert_eq "${PROMPT//[^v12]/}" "v1" "custom segment renders through its compiled call"
+zline_segment_late() { _zline_ret_content="v2" }
+zline_render
+assert_eq "${PROMPT//[^v12]/}" "v2" "redefining a segment function takes effect without recompiling"
+zline_left=( 'text "ONE"' )
+zline init
+zline_left=( 'text "TWO"' )
+zline init
+zline_render
+assert_eq "${PROMPT//[^ONETW]/}" "TWO" "zline init recompiles segment calls with new arguments"
+
 # 5. Documentation completeness
 typeset man_content
 man_content="$(< "${REPO_ROOT}/man/man1/zline.1")"

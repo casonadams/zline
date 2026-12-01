@@ -178,27 +178,22 @@ _zline_file_stamp() {
   REPLY="${st[mtime]}:${st[size]}"
 }
 
-# Sets content and styling for a segment, or clears it when content is empty.
+# Sets content and styling from the calling segment's local `opts` (dynamic scope).
 # Args: content default_fg default_bg powerline_fg ascii_icon nerd_icon
 _zline_segment_emit() {
   _zline_ret_content="$1"
-  [[ -n "$1" ]] && _zline_segment_finish "${@:2}"
-  return 0
-}
-
-_zline_segment_finish() {
-  # Reads the calling segment's local `opts` assoc (dynamic scope).
-  # Args: default_fg default_bg powerline_fg ascii_icon nerd_icon
-  _zline_ret_fg="${opts[--color]:-$1}"
-  _zline_ret_bg="${opts[--bg]:-$2}"
-  (( _zline_is_pl )) && _zline_ret_fg="${opts[--fg]:-$3}"
+  [[ -z "$1" ]] && return 0
+  _zline_ret_fg="${opts[--color]:-$2}"
+  _zline_ret_bg="${opts[--bg]:-$3}"
+  (( _zline_is_pl )) && _zline_ret_fg="${opts[--fg]:-$4}"
   if [[ -n "${opts[(i)--icon]}" ]]; then
     _zline_ret_icon="${opts[--icon]}"
   elif [[ "$_zline_mode" == "ascii" ]]; then
-    _zline_ret_icon="$4"
-  else
     _zline_ret_icon="$5"
+  else
+    _zline_ret_icon="$6"
   fi
+  return 0
 }
 
 _zline_set_style_separators() {
@@ -291,6 +286,8 @@ _zline_compile_tokens() {
 
 zline_compile() {
   emulate -L zsh
+  (( ${#_zline_segment_fns} )) && unfunction ${(v)_zline_segment_fns}
+  _zline_segment_fns=()
   _zline_set_style_separators
   _zline_compile_tokens "left" "${zline_left[@]}"
   _zline_compile_tokens "right" "${zline_right[@]}"
@@ -310,7 +307,9 @@ _zline_render_left_segment_lean() {
   local fg="$3"
 
   local fg_code=""
-  if [[ -n "$fg" ]]; then
+  if [[ "$fg" == <-> ]]; then
+    fg_code="%F{$fg}"
+  elif [[ -n "$fg" ]]; then
     _zline_fg "$fg"
     fg_code="$REPLY"
   fi
@@ -326,34 +325,19 @@ _zline_render_left_segment_lean() {
 }
 
 _zline_render_left_segment_powerline() {
-  local icon="$1"
-  local content="$2"
-  local fg="$3"
-  local bg="$4"
-  local last_bg="$5"
-
-  local out=""
-  local fg_code=""
-  local bg_code=""
-  _zline_fg "${fg:-7}"
-  fg_code="$REPLY"
-  _zline_bg "${bg:-0}"
-  bg_code="$REPLY"
+  local icon="$1" content="$2" fg="${3:-7}" bg="${4:-0}" last_bg="$5"
+  local out="" fg_code bg_code
+  [[ "$fg" == <-> ]] && fg_code="%F{$fg}" || { _zline_fg "$fg"; fg_code="$REPLY"; }
+  [[ "$bg" == <-> ]] && bg_code="%K{$bg}" || { _zline_bg "$bg"; bg_code="$REPLY"; }
 
   if [[ "$last_bg" != "none" ]]; then
-    local sep_fg=""
-    local sep_bg=""
-    local sep_glyph="${_zline_sep_left}"
+    local sep_glyph="${_zline_sep_left}" sep_color="$last_bg"
     if [[ "$last_bg" == "$bg" ]]; then
-      _zline_fg "${_zline_sep_soft_color:-${fg:-7}}"
+      sep_color="${_zline_sep_soft_color:-$fg}"
       sep_glyph="${_zline_sep_left_soft}"
-    else
-      _zline_fg "$last_bg"
     fi
-    sep_fg="$REPLY"
-    _zline_bg "$bg"
-    sep_bg="$REPLY"
-    out+="${sep_bg}${sep_fg}${sep_glyph}%f"
+    [[ "$sep_color" == <-> ]] && REPLY="%F{$sep_color}" || _zline_fg "$sep_color"
+    out+="${bg_code}${REPLY}${sep_glyph}%f"
   fi
 
   out+="${bg_code}${fg_code} "
@@ -362,46 +346,48 @@ _zline_render_left_segment_powerline() {
   REPLY="$out"
 }
 
-_zline_eval_segment() {
-  local name="$1"
-  local raw_args="$2"
+typeset -gA _zline_segment_fns=()
+typeset -g _zline_ret_content="" _zline_ret_fg="" _zline_ret_bg="" _zline_ret_icon=""
 
-  typeset -g _zline_ret_content="" _zline_ret_fg="" _zline_ret_bg="" _zline_ret_icon=""
+# REPLY = name of a generated function that runs segment $1 with args $2 pre-split,
+# so the render path does no tokenizing or $+functions lookups (those deparse the body).
+_zline_segment_fn() {
+  local key="$1 $2"
+  REPLY="${_zline_segment_fns[$key]}"
+  [[ -n "$REPLY" ]] && return 0
+
+  local name="$1" raw_args="$2" fn="zline_segment_$1"
   local -a s_args=()
   [[ -n "$raw_args" ]] && s_args=( "${(@Q)${(@z)raw_args}}" )
   local -A u_opts=()
   if [[ "$raw_args" == *--(prefix|suffix|format)* ]]; then
     () {
-      set -- "$@"
       zparseopts -D -E -A u_opts -K -prefix:=u_opts -suffix:=u_opts -format:=u_opts 2>/dev/null
       s_args=( "$@" )
     } "${s_args[@]}"
   fi
+  (( ! $+functions[$fn] && $+functions[_zline_load_segment] )) && _zline_load_segment "$name"
 
-  (( ! $+functions[zline_segment_${name}] && $+functions[_zline_load_segment] )) && _zline_load_segment "$name"
-  if (( $+functions[zline_segment_${name}] )); then
-    "zline_segment_${name}" "${s_args[@]}"
+  local nl=$'\n'
+  local body='_zline_ret_content="" _zline_ret_fg="" _zline_ret_bg="" _zline_ret_icon=""'$nl
+  (( $+functions[$fn] )) || body+="(( \$+functions[$fn] )) || return 1$nl"
+  body+="$fn ${(j: :)${(@q)s_args}}$nl"
+  [[ -n "${_zline_escaped_segments[$name]}" ]] &&
+    body+='[[ -n "$_zline_ret_content" ]] && { _zline_escape "$_zline_ret_content"; _zline_ret_content="$REPLY"; }'$nl
+  (( ${s_args[(Ie)--icon]} )) || body+='(( _zline_icons )) || _zline_ret_icon=""'$nl
+  body+='[[ -n "$_zline_ret_content" || -n "$_zline_ret_icon" ]] || return 1'$nl
+  body+='[[ -n "$_zline_ret_content" ]] || return 0'$nl
+  [[ -n "${u_opts[--prefix]}" ]] && body+="_zline_ret_content=${(q)u_opts[--prefix]}\"\$_zline_ret_content\"$nl"
+  [[ -n "${u_opts[--suffix]}" ]] && body+="_zline_ret_content+=${(q)u_opts[--suffix]}$nl"
+  if [[ -n "${u_opts[--format]}" ]]; then
+    local fmt="${(q)u_opts[--format]}"
+    body+="(( \$+functions[$fmt] )) && { $fmt \"\$_zline_ret_content\"; _zline_ret_content=\"\$REPLY\"; }$nl"
   fi
+  body+='return 0'
 
-  if [[ -n "$_zline_ret_content" && -n "${_zline_escaped_segments[$name]}" ]]; then
-    _zline_escape "$_zline_ret_content"
-    _zline_ret_content="$REPLY"
-  fi
-  if (( _zline_icons == 0 )) && (( ${s_args[(Ie)--icon]} == 0 )); then
-    _zline_ret_icon=""
-  fi
-  [[ -z "$_zline_ret_content" && -z "$_zline_ret_icon" ]] && return 1
-
-  if [[ -n "$_zline_ret_content" ]]; then
-    [[ -n "${u_opts[--prefix]}" ]] && _zline_ret_content="${u_opts[--prefix]}${_zline_ret_content}"
-    [[ -n "${u_opts[--suffix]}" ]] && _zline_ret_content="${_zline_ret_content}${u_opts[--suffix]}"
-    local u_fmt="${u_opts[--format]}"
-    if [[ -n "$u_fmt" && $+functions[$u_fmt] -eq 1 ]]; then
-      "$u_fmt" "$_zline_ret_content"
-      _zline_ret_content="$REPLY"
-    fi
-  fi
-  return 0
+  REPLY="_zline_seg_fn_$(( ${#_zline_segment_fns} + 1 ))"
+  functions[$REPLY]="$body"
+  _zline_segment_fns[$key]="$REPLY"
 }
 
 typeset -gA _zline_frame_shapes=(
@@ -426,7 +412,7 @@ _zline_frame_glyph() {
 
 _zline_render_left() {
   emulate -L zsh
-  local out=""
+  local out="" seg_fn=""
   local last_bg="none"
   local count=${#_zline_compiled_left_names}
   local -i i
@@ -448,10 +434,8 @@ _zline_render_left() {
     if [[ "$name" == "newline" ]]; then
       if (( _zline_is_pl )); then
         if [[ "$last_bg" != "none" ]]; then
-          local end_fg=""
-          _zline_fg "$last_bg"
-          end_fg="$REPLY"
-          out+="%k${end_fg}${_zline_sep_left}%f"
+          [[ "$last_bg" == <-> ]] && REPLY="%F{$last_bg}" || _zline_fg "$last_bg"
+          out+="%k${REPLY}${_zline_sep_left}%f"
           last_bg="none"
         fi
       fi
@@ -461,7 +445,9 @@ _zline_render_left() {
     fi
 
     [[ -n "${_zline_dropped[$i]}" ]] && continue
-    _zline_eval_segment "$name" "$raw_args" || continue
+    seg_fn="${_zline_segment_fns[$name $raw_args]}"
+    [[ -z "$seg_fn" ]] && { _zline_segment_fn "$name" "$raw_args"; seg_fn="$REPLY"; }
+    "$seg_fn" || continue
 
     if (( _zline_is_pl )); then
       local seg_bg="${_zline_ret_bg:-0}"
@@ -477,10 +463,8 @@ _zline_render_left() {
 
   if (( _zline_is_pl )); then
     if [[ "$last_bg" != "none" ]]; then
-      local end_fg=""
-      _zline_fg "$last_bg"
-      end_fg="$REPLY"
-      out+="%k${end_fg}${_zline_sep_left}%f "
+      [[ "$last_bg" == <-> ]] && REPLY="%F{$last_bg}" || _zline_fg "$last_bg"
+      out+="%k${REPLY}${_zline_sep_left}%f "
     fi
   else
     [[ -n "$out" && "$out" != *$'\n' && "$out" != *" " ]] && out+=" "
@@ -490,38 +474,22 @@ _zline_render_left() {
 }
 
 _zline_render_right_segment_powerline() {
-  local icon="$1"
-  local content="$2"
-  local fg="$3"
-  local bg="$4"
-  local last_bg="$5"
+  local icon="$1" content="$2" fg="${3:-7}" bg="${4:-0}" last_bg="$5"
+  local out="" fg_code bg_code sep_bg="%k"
+  [[ "$fg" == <-> ]] && fg_code="%F{$fg}" || { _zline_fg "$fg"; fg_code="$REPLY"; }
+  [[ "$bg" == <-> ]] && bg_code="%K{$bg}" || { _zline_bg "$bg"; bg_code="$REPLY"; }
 
-  local out=""
-  local fg_code=""
-  local bg_code=""
-  local sep_fg=""
-  local sep_bg=""
-  _zline_fg "${fg:-7}"
-  fg_code="$REPLY"
-  _zline_bg "${bg:-0}"
-  bg_code="$REPLY"
-
-  local sep_glyph="${_zline_sep_right}"
+  local sep_glyph="${_zline_sep_right}" sep_color="$bg"
   if [[ "$last_bg" == "$bg" ]]; then
-    _zline_fg "${_zline_sep_soft_color:-${fg:-7}}"
+    sep_color="${_zline_sep_soft_color:-$fg}"
     sep_glyph="${_zline_sep_right_soft}"
-  else
-    _zline_fg "$bg"
   fi
-  sep_fg="$REPLY"
-  if [[ "$last_bg" == "none" ]]; then
-    sep_bg="%k"
-  else
-    _zline_bg "$last_bg"
-    sep_bg="$REPLY"
+  if [[ "$last_bg" != "none" ]]; then
+    [[ "$last_bg" == <-> ]] && sep_bg="%K{$last_bg}" || { _zline_bg "$last_bg"; sep_bg="$REPLY"; }
   fi
+  [[ "$sep_color" == <-> ]] && REPLY="%F{$sep_color}" || _zline_fg "$sep_color"
 
-  out+="${sep_bg}${sep_fg}${sep_glyph}%f"
+  out+="${sep_bg}${REPLY}${sep_glyph}%f"
   out+="${bg_code}${fg_code} "
   [[ -n "$icon" ]] && out+="${icon} "
   out+="${content} %f"
@@ -533,6 +501,7 @@ _zline_render_right() {
   local -i max_w="${1:-0}"
   local count=${#_zline_compiled_right_names}
   local -i i
+  local seg_fn=""
 
   local -a r_icons=()
   local -a r_contents=()
@@ -545,7 +514,9 @@ _zline_render_right() {
     local name="${_zline_compiled_right_names[i]}"
     local raw_args="${_zline_compiled_right_args[i]}"
 
-    _zline_eval_segment "$name" "$raw_args" || continue
+    seg_fn="${_zline_segment_fns[$name $raw_args]}"
+    [[ -z "$seg_fn" ]] && { _zline_segment_fn "$name" "$raw_args"; seg_fn="$REPLY"; }
+    "$seg_fn" || continue
 
     r_icons+=("$_zline_ret_icon")
     r_contents+=("$_zline_ret_content")
@@ -645,22 +616,22 @@ typeset -gA _zline_segment_priority=(
   dir 100 prompt_char 100 vi_mode 100 status 90 git 80 exec_time 60 jobs 60
 )
 
+# REPLY = widest line of $1; reply = (widest first_line last_line) widths.
 _zline_max_line_len() {
   local line
-  local -i max=0
-  if [[ "$1" != *$'\n'* ]]; then
-    _zline_visual_len "$1"
-    return 0
-  fi
+  local -i max=0 first=-1
+  REPLY=0
   for line in "${(@f)1}"; do
     _zline_visual_len "$line"
+    (( first < 0 )) && first=$REPLY
     (( REPLY > max )) && max=$REPLY
   done
+  reply=( $max $(( first < 0 ? 0 : first )) $REPLY )
   REPLY=$max
 }
 
 # Fits the rendered left prompt (in REPLY) to $COLUMNS: shrink dir, shorten the
-# git branch, then drop the lowest-priority segments (rightmost first).
+# git branch, then drop the lowest-priority segments. Leaves reply as _zline_max_line_len.
 _zline_fit_left() {
   local body="$REPLY"
   _zline_max_line_len "$body"
@@ -700,27 +671,21 @@ zline_render() {
   local -i _zline_ps=0
   [[ -o promptsubst ]] && _zline_ps=1
   emulate -L zsh
-  zline_hook run pre_render
-  _zline_render_left
-  if [[ -n "$COLUMNS" ]] && (( COLUMNS > 0 )); then
-    _zline_fit_left
-  fi
-  local left_body="$REPLY"
-
+  (( ${#_zline_hooks_pre_render} )) && zline_hook run pre_render
   local -i have_cols=0 left_len=0 last_len=0 frame_w=0 indent=1
   local -i multi=0 on_top=0 max_right=0 right_len=0
+  [[ -n "$COLUMNS" ]] && (( COLUMNS > 0 )) && have_cols=1
+  local -a reply=()
+
+  _zline_render_left
+  (( have_cols )) && _zline_fit_left
+  local left_body="$REPLY"
   local left_top="${left_body%%$'\n'*}"
   [[ "$left_body" == *$'\n'* ]] && multi=1
-  if [[ -n "$COLUMNS" ]] && (( COLUMNS > 0 )); then
-    have_cols=1
-    _zline_visual_len "$left_top"
-    left_len=$REPLY
-    last_len=$left_len
-    if (( multi )); then
-      _zline_visual_len "${left_body##*$'\n'}"
-      last_len=$REPLY
-      (( _zline_rprompt_line == 1 )) && on_top=1
-    fi
+  if (( have_cols )); then
+    left_len=${reply[2]}
+    last_len=${reply[3]}
+    (( multi && _zline_rprompt_line == 1 )) && on_top=1
     [[ "$ZLE_RPROMPT_INDENT" == (-|)<-> ]] && indent=$ZLE_RPROMPT_INDENT
     (( indent < 0 )) && indent=0
     [[ "$_zline_frame" == "full" ]] && frame_w=3
@@ -764,12 +729,16 @@ zline_render() {
     fi
   fi
 
-  _zline_osc_prompt_prefix
-  local osc_pre="$REPLY"
-  _zline_osc_prompt_suffix
-  local osc_suf="$REPLY"
+  local osc_pre="" osc_suf=""
+  if (( _zline_osc )); then
+    _zline_osc_prompt_prefix
+    osc_pre="$REPLY"
+    _zline_osc_prompt_suffix
+    osc_suf="$REPLY"
+  fi
   PROMPT="${_zline_prompt_gap}${osc_pre}${left_body}${osc_suf}"
 
   RPROMPT="$right_body"
-  zline_hook run post_render
+  (( ${#_zline_hooks_post_render} )) && zline_hook run post_render
+  return 0
 }
