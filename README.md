@@ -90,7 +90,7 @@ zline init
 | **Rainbow** | Per-segment colored blocks in a `╭─` / `╰─` frame, like p10k rainbow | `zline preset rainbow` |
 | **Pure** | Minimalist two-line prompt without icons, like p10k pure | `zline preset pure` |
 
-All presets print a blank line before every prompt except the first (`--no-add-newline` disables it). See [Migrating from p10k](docs/migrating-from-p10k.md#default-profile-alignment) for the exact segment mapping.
+All presets print a blank line before every prompt except the first (`--no-add-newline` disables it), and `--one-line` folds any preset onto a single line (`zline preset rainbow --one-line`). See [Migrating from p10k](docs/migrating-from-p10k.md#default-profile-alignment) for the exact segment mapping.
 
 List all presets with `zline preset list` or inspect preset code with `zline preset show <name>`.
 

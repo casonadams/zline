@@ -148,6 +148,7 @@ typeset -gi _zline_rprompt_line=1
 typeset -g _zline_frame_shape="rounded"
 typeset -g _zline_sep_soft_color=""
 typeset -gi _zline_add_newline=0
+typeset -gi _zline_one_line=0
 
 _zline_visual_len() {
   local s="$1"

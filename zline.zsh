@@ -108,6 +108,7 @@ _zline_parse_flags() {
         ;;
       --connect-color) shift; _zline_connect_color="$1" ;;
       --rprompt-line) shift; _zline_rprompt_line="$1" ;;
+      --one-line) _zline_one_line=1 ;;
       --add-newline) _zline_add_newline=1 ;;
       --no-add-newline) _zline_add_newline=0 ;;
     esac
@@ -160,12 +161,18 @@ zline() {
         _zline_sep_soft_color=""
         _zline_add_newline=0
         _zline_icons=1
+        _zline_one_line=0
         source "$theme_file"
       else
         print -u2 -r -- "zline: unknown preset: $preset_name"
         return 1
       fi
       _zline_parse_flags "$@"
+      if (( _zline_one_line )); then
+        zline_left=( "${(@)zline_left:#newline}" )
+        _zline_frame=""
+        _zline_connect_char=""
+      fi
       _zline_set_style_separators
       ;;
     style)

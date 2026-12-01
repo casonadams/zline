@@ -91,6 +91,7 @@ You can customize prompt behavior using flags on `zline preset` or `zline style`
 | `--connect <solid\|dashed\|dotted\|char>` | None | Draws a connecting line (`─`, `┄`, `┈`) between left and right prompts on multiline layouts. |
 | `--connect-color <col>` | `8` | Color of the connecting line (default: `8` / grey). |
 | `--rprompt-line <1\|2>` | `1` | Embeds right prompt into line 1 via connecting line or keeps native RPROMPT on the input line. |
+| `--one-line` | Off | `zline preset` only: removes the preset's `newline` segments, frame, and connecting line for a single-line prompt, like p10k "Prompt Height: one line". |
 | `--add-newline` | Off (On in every preset) | Prints a blank line before every prompt except the first, like p10k `POWERLEVEL9K_PROMPT_ADD_NEWLINE`. |
 | `--no-add-newline` | | Disables the blank line before prompts. |
 | `--title` | On | Automatically updates terminal window/tab title with current path and running commands. |

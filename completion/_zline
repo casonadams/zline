@@ -47,6 +47,7 @@ _zline() {
             '--connect[Select prompt line connection style]:style:(solid dashed dotted none)' \
             '--connect-color[Color for line connector glyphs]:color:(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15)' \
             '--rprompt-line[Right prompt line placement]:line:(1 2)' \
+            '--one-line[Fit the whole preset on one line]' \
             '--add-newline[Print a blank line before each prompt]' \
             '--no-add-newline[Do not print a blank line before prompts]' \
             '--icons[Enable icons in segments]' \

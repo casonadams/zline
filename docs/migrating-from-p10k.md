@@ -18,6 +18,7 @@ Migrating from Powerlevel10k to `zline` replaces up to 1,600 lines of `~/.p10k.z
 | `typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_THRESHOLD=2` | `exec_time --min 2` |
 | `typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_PRECISION=0` | `exec_time --precision 0` |
 | `typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=true` | `zline style <style> --add-newline` |
+| Wizard "Prompt Height: one line" (no `newline` in `LEFT_PROMPT_ELEMENTS`) | `zline preset <name> --one-line` |
 | `typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=always` | `zline style <style> --transient` |
 | `typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet` | Not needed: `source zline.zsh` + `zline init` takes under 10 ms |
 

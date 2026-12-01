@@ -64,6 +64,8 @@ Per-segment colored blocks with a full box frame; no prompt character, success a
 .TP
 .B pure
 Minimalist two-line prompt without icons, modeled on Sindre Sorhus's Pure prompt.
+.PP
+Add \fB--one-line\fR to any preset for the single-line variant (Powerlevel10k "Prompt Height: one line"), for example \fBzline preset rainbow --one-line\fR.
 
 .SH BUILT-IN SEGMENTS
 .TP
@@ -396,6 +398,15 @@ Sets connecting line color (default: 8 / grey).
 .B \-\-rprompt\-line \fI1|2\fR
 Embeds right prompt into line 1 via connecting line or keeps native right prompt on the command input line.
 .TP
+.B \-\-one\-line
+With \fBzline preset\fR: removes the preset's \fBnewline\fR segments, frame, and connecting line so the whole prompt fits on one line.
+.TP
+.B \-\-add\-newline
+Prints a blank line before every prompt except the first (on in every preset).
+.TP
+.B \-\-no\-add\-newline
+Disables the blank line before prompts.
+.TP
 .B \-\-title
 Automatically updates terminal window and tab titles with current directory and running commands.
 .TP
@@ -426,7 +437,7 @@ Lists all available layout presets.
 Displays configuration source of specified preset.
 .TP
 \fBzline style\fR \fIname\fR [\fIoptions...\fR]
-Configures visual styling (\fB--transient\fR, \fB--transient-dir\fR, \fB--ascii\fR, \fB--no-icons\fR, \fB--no-osc\fR, \fB--notify\fR, \fB--add-newline\fR, \fB--no-add-newline\fR).
+Configures visual styling (\fB--transient\fR, \fB--transient-dir\fR, \fB--ascii\fR, \fB--no-icons\fR, \fB--no-osc\fR, \fB--notify\fR, \fB--add-newline\fR, \fB--no-add-newline\fR; \fBzline preset\fR also accepts \fB--one-line\fR).
 .TP
 \fBzline init\fR
 Loads the configured segments, generates one function per segment, and initializes hooks; starts the Git worker only when the \fBgit\fR segment is configured. Run it again after redefining a built-in \fBzline_segment_\fR\fIname\fR function.

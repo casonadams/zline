@@ -73,6 +73,17 @@ assert_eq "$_zline_icons" "1" "icons are restored when switching away from pure"
 zline preset lean --no-osc --no-add-newline
 assert_eq "$_zline_add_newline" "0" "--no-add-newline overrides the preset"
 
+# 4b2. --one-line folds a two-line preset onto one line and drops the frame
+for p in classic rainbow lean pure; do
+  zline preset "$p" --no-osc --one-line
+  assert_eq "${zline_left[(Ie)newline]}/$_zline_frame" "0/" "$p --one-line has no newline segment and no frame"
+  zline init
+  COLUMNS=120 zline_render
+  assert_eq "${PROMPT[(I)$'\n']}" "0" "$p --one-line renders a single-line PROMPT"
+done
+zline preset classic --no-osc
+assert_eq "$(( ${zline_left[(Ie)newline]} > 0 ))/$_zline_frame" "1/full" "switching presets without --one-line restores two lines"
+
 # 4c. The blank line is skipped on the first prompt and added before later ones
 zline preset lean --no-osc
 zline_left=( 'text x' ) zline_right=()

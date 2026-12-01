@@ -23,7 +23,7 @@ Both numbers (`2`, `14`) and semantic names (`green`, `bright-cyan`) can be used
 
 ## 2. Visual Presets
 
-The presets follow the Powerlevel10k profiles of the same name, mapped to Base16 colors, and print a blank line before every prompt except the first (`--no-add-newline` turns it off). `classic` and `rainbow` use the `powerline` renderer style: background blocks joined by arrow glyphs (`` U+E0B0 and `` U+E0B2).
+The presets follow the Powerlevel10k profiles of the same name, mapped to Base16 colors, and print a blank line before every prompt except the first (`--no-add-newline` turns it off). Add `--one-line` to any preset for the single-line variant, e.g. `zline preset rainbow --one-line`. `classic` and `rainbow` use the `powerline` renderer style: background blocks joined by arrow glyphs (`` U+E0B0 and `` U+E0B2).
 
 ### Classic
 ```zsh
