@@ -1,5 +1,3 @@
-typeset -gi _zline_notify_enabled=0
-typeset -gi _zline_notify_threshold=30
 typeset -gi _zline_notify_force=0
 typeset -g _zline_notify_last_cmd=""
 

@@ -1,5 +1,6 @@
 Describe 'zline OSC protocols'
   Include ./zline.zsh
+  Include ./lib/osc.zsh
 
   It 'generates OSC 133;A and OSC 7 prompt prefix'
     _zline_osc=1

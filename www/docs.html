@@ -106,7 +106,7 @@
       <section id="getting-started" class="docs-section">
         <h1>Getting Started</h1>
         <p>
-          <strong>zline</strong> is a fast, zero-dependency, pure-Zsh prompt engine: a prompt renders in under 1 ms with zero subshell forks, and loading it adds about 10 ms to shell startup.
+          <strong>zline</strong> is a fast, zero-dependency, pure-Zsh prompt engine: a prompt renders in under 1 ms with zero subshell forks.
         </p>
 
         <h2>Installation</h2>
@@ -147,7 +147,7 @@ echo 'zline init' &gt;&gt; ~/.zshrc</div>
           </div>
           <div class="feature-card">
             <h3>Async Background Worker</h3>
-            <p>Slow I/O operations (such as deep Git status scans) run asynchronously in a dedicated non-blocking worker over FIFOs/pipes without blocking your prompt.</p>
+            <p>The first prompt can show the Git branch without waiting for worker setup or full status. Status details redraw the prompt asynchronously.</p>
           </div>
           <div class="feature-card">
             <h3>Responsive Layout</h3>
@@ -405,12 +405,12 @@ zline_right=(
               <tr>
                 <td><code>zline init</code></td>
                 <td>—</td>
-                <td>Compiles prompt tokens into wordcode and attaches shell lifecycle hooks.</td>
+                <td>Compiles configured segments and installs shell hooks. Interactive startup renders at the first prompt; disabled optional features are not loaded.</td>
               </tr>
               <tr>
                 <td><code>zline bench</code></td>
                 <td><code>[--profile] [--startup] [iterations]</code></td>
-                <td>Measures render latency against &lt; 1.5 ms budget, with optional startup latency and per-segment profiling.</td>
+                <td>Measures render or per-segment latency. Startup mode compares time to first prompt in an interactive PTY for plain Zsh and lean with and without Git (30 runs per case by default; requires Python 3 and Git).</td>
               </tr>
               <tr>
                 <td><code>zline compare</code></td>

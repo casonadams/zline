@@ -1,6 +1,3 @@
-typeset -gi _zline_title_enabled=1
-typeset -g _zline_title_format="%~"
-
 _zline_title_set() {
   (( _zline_title_enabled == 0 )) && return 0
   [[ -o interactive && -t 1 ]] || return 0

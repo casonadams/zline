@@ -1,6 +1,3 @@
-typeset -gi _zline_osc=1
-typeset -gi _zline_osc_hyperlinks=0
-
 typeset -g _zline_osc_host_prefix="file://${${HOST:-localhost}//\%/%%}"
 
 _zline_osc_hyperlink() {

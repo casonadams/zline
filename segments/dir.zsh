@@ -180,7 +180,7 @@ zline_segment_dir() {
     _zline_dir_cache_res="$_zline_ret_content"
   fi
 
-  if (( _zline_osc_hyperlinks == 1 )); then
+  if (( _zline_osc_hyperlinks && $+functions[_zline_osc_hyperlink] )); then
     _zline_osc_hyperlink "${_zline_osc_host_prefix}${PWD}" "$_zline_ret_content"
     _zline_ret_content="$REPLY"
   fi

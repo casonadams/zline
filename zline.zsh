@@ -3,6 +3,12 @@ typeset -g ZLINE_DIR="${${(%):-%x}:A:h}"
 
 typeset -ga zline_left=()
 typeset -ga zline_right=()
+typeset -gi _zline_osc=1 _zline_osc_hyperlinks=0
+typeset -gi _zline_title_enabled=1
+typeset -g _zline_title_format="%~"
+typeset -gi _zline_notify_enabled=0 _zline_notify_threshold=30
+typeset -g _zline_git_provider="cli" _zline_git_untracked="normal"
+typeset -gi _zline_initialized=0
 
 typeset -gU manpath
 manpath=("${ZLINE_DIR}/man" "${manpath[@]}")
@@ -13,11 +19,7 @@ fpath=("${ZLINE_DIR}/completion" "${fpath[@]}")
 source "${ZLINE_DIR}/lib/color.zsh"
 source "${ZLINE_DIR}/lib/hooks.zsh"
 source "${ZLINE_DIR}/lib/render.zsh"
-source "${ZLINE_DIR}/lib/worker.zsh"
-source "${ZLINE_DIR}/lib/osc.zsh"
 source "${ZLINE_DIR}/lib/transient.zsh"
-source "${ZLINE_DIR}/lib/title.zsh"
-source "${ZLINE_DIR}/lib/notify.zsh"
 
 # Segments are sourced on first use: by zline_compile for configured segments, or
 # by these stubs when called directly. A user-defined zline_segment_* always wins.
@@ -48,15 +50,18 @@ typeset -gA _zline_lib_stubs=(
   zline_compile_file compile zline_compile_all compile zline_clean_compiled compile
   zline_migrate migrate zline_update update zline_compare compare
 )
+typeset -gA _zline_loaded_libs=()
 
 _zline_load_lib() {
   emulate -L zsh
+  (( $+_zline_loaded_libs[$1] )) && return 0
   local fn
   for fn in ${(k)_zline_lib_stubs[(R)$1]}; do
     unset "_zline_lib_stubs[$fn]"
     unfunction "$fn"
   done
-  source "${ZLINE_DIR}/lib/$1.zsh"
+  source "${ZLINE_DIR}/lib/$1.zsh" || return
+  _zline_loaded_libs[$1]=1
 }
 
 () {
@@ -65,6 +70,12 @@ _zline_load_lib() {
   for fn in ${(k)_zline_lib_stubs}; do
     eval "$fn() { _zline_load_lib ${_zline_lib_stubs[$fn]} && $fn \"\$@\" }"
   done
+}
+
+_zline_install_prompt_features() {
+  if (( _zline_osc )); then _zline_load_lib osc || return; fi
+  if (( _zline_title_enabled )); then _zline_load_lib title || return; fi
+  if (( _zline_notify_enabled )); then _zline_load_lib notify || return; fi
 }
 
 _zline_parse_flags() {
@@ -168,6 +179,7 @@ zline() {
         return 1
       fi
       _zline_parse_flags "$@"
+      if (( _zline_initialized )); then _zline_install_prompt_features || return; fi
       if (( _zline_one_line )); then
         zline_left=( "${(@)zline_left:#newline}" )
         _zline_frame=""
@@ -180,21 +192,33 @@ zline() {
       shift
       _zline_style="$style_name"
       _zline_parse_flags "$@"
+      if (( _zline_initialized )); then _zline_install_prompt_features || return; fi
       _zline_set_style_separators
       ;;
     init)
       (( _zline_user_ps )) && setopt prompt_subst
+      _zline_install_prompt_features || return
       zline_compile
       _zline_hooks_install
-      (( ${_zline_compiled_left_names[(Ie)git]} || ${_zline_compiled_right_names[(Ie)git]} )) && _zline_worker_start
+      if (( ${_zline_compiled_left_names[(Ie)git]} || ${_zline_compiled_right_names[(Ie)git]} )); then
+        _zline_load_lib worker || return
+        _zline_worker_start
+      elif (( ${_zline_worker_pid:-0} > 0 )); then
+        _zline_worker_stop
+      fi
       _zline_transient_install
-      zline_render
+      _zline_initialized=1
+      # Zsh startup files have a file context without the interactive toplevel prefix.
+      if (( _zline_precmd_count || ${+ZSH_EXECUTION_STRING} )) ||
+         [[ ! -o interactive || ! -o zle || ! -t 0 || $ZSH_EVAL_CONTEXT != file:* ]]; then
+        zline_render
+      fi
       ;;
     bench)
       if [[ "$1" == "--startup" ]]; then
         shift
         zsh "${ZLINE_DIR}/benchmark/startup.zsh" "$@"
-        return 0
+        return $?
       fi
       if [[ "$1" == "--profile" ]]; then
         shift
@@ -262,6 +286,7 @@ zline() {
       zline_update "$@"
       ;;
     notify)
+      _zline_load_lib notify || return
       _zline_notify_cmd "$@"
       ;;
     *)

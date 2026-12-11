@@ -1,5 +1,6 @@
 Describe 'zline hyperlinks and user context'
   Include ./zline.zsh
+  Include ./lib/osc.zsh
 
   Describe 'hyperlinks'
     It 'formats OSC 8 escape sequences'

@@ -143,6 +143,7 @@ _zline_git_refresh() {
   local git_root="$1"
   [[ -n "$_zline_git_cache_dir" && "$git_root" != "$_zline_git_cache_dir" ]] && _zline_git_cache_valid=0
   if (( _zline_git_cache_valid == 0 || _zline_git_cache_stale == 1 )) || [[ "$git_root" != "$_zline_git_cache_dir" ]]; then
+    [[ -n ${functions_source[_zline_worker_send]} ]] || return 0
     _zline_worker_send "git" "$git_root" 2>/dev/null || true
   fi
 }

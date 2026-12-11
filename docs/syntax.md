@@ -111,8 +111,8 @@ You can customize prompt behavior using flags on `zline preset` or `zline style`
 | `zline preset list` | Displays all available layout presets. |
 | `zline preset show <name>` | Dumps the full source definition of a preset. |
 | `zline style <name>` | Configures visual styling flags (`--transient`, `--ascii`, `--no-osc`, `--frame`, `--connect`). |
-| `zline init` | Compiles segment arguments and installs Zsh hooks. |
-| `zline bench [--profile\|--startup] [N]` | Runs prompt latency benchmarks, shell startup benchmarks, or per-segment micro-profiling over `N` iterations. |
+| `zline init` | Compiles configured segments and installs Zsh hooks. On interactive startup, rendering waits until the first prompt. Git, OSC, titles, and notifications only load when configured; `zline notify` can also load notifications on demand. |
+| `zline bench [--profile\|--startup] [N]` | Measures render latency, per-segment latency, or time to first prompt in an interactive PTY. `--startup` compares plain Zsh and the lean preset with and without Git (default: 30 runs per case; requires Python 3 and Git). |
 | `zline compare` | Executes comparative benchmark against subshell-based and standard prompt designs, and against Powerlevel10k when found in `$P10K_DIR`, `~/powerlevel10k`, or `~/.powerlevel10k` (requires `script`). |
 | `zline doctor` | Comprehensive health check (shell version, UTF-8 locale, cache directory, valid segments). |
 | `zline configure` | Interactive setup wizard for generating a custom configuration. |

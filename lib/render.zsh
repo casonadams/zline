@@ -786,7 +786,7 @@ zline_render() {
   fi
 
   local osc_pre="" osc_suf=""
-  if (( _zline_osc )); then
+  if (( _zline_osc && $+functions[_zline_osc_prompt_prefix] )); then
     _zline_osc_prompt_prefix
     osc_pre="$REPLY"
     _zline_osc_prompt_suffix

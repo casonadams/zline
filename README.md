@@ -115,7 +115,10 @@ Synchronous Git HEAD Reader            1000     0.072 ms  < 0.40 ms PASS
 ALL BENCHMARKS PASSED!
 ```
 
-Sourcing zline and running `zline init` adds roughly **10 ms** to shell startup (`zsh benchmark/startup.zsh`).
+Measure time to the first visible prompt in an interactive PTY with `zline bench --startup`.
+It compares plain Zsh with the lean preset, with and without the Git segment (requires Python 3 and Git).
+The first prompt can show the branch without waiting for Git worker setup or a full status scan.
+On shell startup, zline renders at the first prompt and loads only enabled optional features.
 
 Run benchmarks locally:
 ```zsh

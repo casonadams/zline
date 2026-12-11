@@ -441,9 +441,14 @@ Configures visual styling (\fB--transient\fR, \fB--transient-dir\fR, \fB--ascii\
 .TP
 \fBzline init\fR
 Loads the configured segments, generates one function per segment, and initializes hooks; starts the Git worker only when the \fBgit\fR segment is configured. Run it again after redefining a built-in \fBzline_segment_\fR\fIname\fR function.
+On interactive startup, it renders at the first prompt rather than during initialization.
+Optional OSC, title, and notification support loads when enabled; \fBzline notify\fR can also load notifications on demand.
 .TP
 \fBzline bench\fR [\fB--profile\fR] [\fB--startup\fR] [\fIiterations\fR]
-Runs execution latency benchmark, shell startup benchmark, or segment micro-profiling over \fIiterations\fR (default: 1000).
+Measures render latency or profiles individual segments (defaults: 1000 and 500 iterations).
+With \fB--startup\fR, compares time to the first visible prompt in an interactive PTY
+for plain Zsh and the lean preset with and without Git (default: 30 runs per case;
+requires Python 3 and Git). The first prompt does not wait for Git worker setup or full status.
 .TP
 \fBzline version\fR
 Prints active version.

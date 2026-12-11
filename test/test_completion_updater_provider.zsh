@@ -52,6 +52,7 @@ _zline_git_provider_mockcustom() {
 
 _zline_git_provider="mockcustom"
 typeset custom_res
+source "${REPO_ROOT}/lib/worker.zsh"
 custom_res=$(_zline_worker_git_task 42 "$PWD")
 [[ "$custom_res" == *"custom-branch"* ]] && assert_eq "1" "1" "Pluggable Git provider dispatched to custom handler"
 assert_eq "$custom_res" "42:git:custom-branch:1:2:3:4:5:0" "Custom provider output properly formatted"

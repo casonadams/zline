@@ -56,7 +56,7 @@ _zline_doctor_check_terminal() {
 }
 
 _zline_doctor_check_worker() {
-  if (( _zline_worker_pid > 0 )); then
+  if (( ${_zline_worker_pid:-0} > 0 )); then
     _zline_doctor_print_status "ok" "Async Worker" "PID ${_zline_worker_pid} active (req_fd: ${_zline_worker_req_fd}, res_fd: ${_zline_worker_res_fd})"
   else
     _zline_doctor_print_status "ok" "Async Worker" "Idle / on-demand"

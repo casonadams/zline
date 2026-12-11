@@ -1,17 +1,14 @@
 zmodload -F zsh/datetime p:EPOCHSECONDS 2>/dev/null
-zmodload -F zsh/system b:sysopen 2>/dev/null
+zmodload -F zsh/system b:sysopen p:sysparams 2>/dev/null
 
 typeset -g _zline_worker_pid=0
 typeset -g _zline_worker_req_fd=-1
 typeset -g _zline_worker_res_fd=-1
-typeset -g _zline_worker_tmpdir=""
 typeset -gi _zline_worker_seq=0
 typeset -gi _zline_worker_last_acked=0
 typeset -gi _zline_worker_sent_at=0
 typeset -gi _zline_worker_timeout=5
 typeset -g _zline_worker_pending_dir=""
-typeset -g _zline_git_provider="cli"
-typeset -g _zline_git_untracked="normal"
 
 _zline_worker_git_task() {
   local seq="$1"
@@ -62,64 +59,73 @@ _zline_worker_git_task() {
 }
 
 _zline_worker_loop() {
-  local req_pipe="$1"
-  local res_pipe="$2"
-
-  exec 3<"$req_pipe"
-  exec 4>"$res_pipe"
-
+  local -i fd="$1"
   local line next
-  while read -u 3 -r line; do
-    while read -t 0 -u 3 -r next; do
+  while read -u "$fd" -r line; do
+    while read -t 0 -u "$fd" -r next; do
       line="$next"
-      [[ "$line" == "quit" ]] && break
     done
-    [[ "$line" == "quit" ]] && break
     local seq="${line%%:*}"
     local rest="${line#*:}"
     local type="${rest%%:*}"
     local dir="${rest#*:}"
 
     if [[ "$type" == "git" ]]; then
-      _zline_worker_git_task "$seq" "$dir" >&4
+      _zline_worker_git_task "$seq" "$dir"
     fi
   done
+}
 
-  exec 3<&-
-  exec 4>&-
+_zline_worker_run() {
+  emulate -L zsh
+  setopt localtraps
+  local tmpdir
+  tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/zline-worker.XXXXXX") || return 1
+  trap "rm -rf -- ${(q)tmpdir}" EXIT
+  trap 'exit 0' HUP TERM
+  trap '' PIPE
+
+  local pipe="$tmpdir/req" req
+  mkfifo "$pipe" || return 1
+  print -r -- "$pipe" || return 1
+  sysopen -r -o cloexec -u req "$pipe" || return 1
+  _zline_worker_loop "$req"
+}
+
+_zline_worker_connect() {
+  emulate -L zsh
+  local fd="$1" pipe
+  if ! read -u "$fd" -r pipe ||
+     ! sysopen -w -o cloexec -u _zline_worker_req_fd "$pipe"; then
+    _zline_worker_stop
+    return 1
+  fi
+  if _zline_has_zle; then
+    zle -F "$fd" _zline_worker_zle_handler
+  fi
+  local dir="$_zline_worker_pending_dir"
+  [[ -z "$dir" ]] || _zline_worker_send git "$dir"
 }
 
 _zline_worker_start() {
   emulate -L zsh
   (( _zline_worker_pid > 0 )) && return 0
-  if [[ ! -o interactive && "$1" != "--force" ]]; then
+  if [[ "$1" != "--force" ]] && ! _zline_has_zle; then
     return 0
   fi
 
-  _zline_worker_tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/zline-worker.XXXXXX" 2>/dev/null) || return 0
-  local req_pipe="${_zline_worker_tmpdir}/req"
-  local res_pipe="${_zline_worker_tmpdir}/res"
-  mkfifo "$req_pipe" "$res_pipe" 2>/dev/null || { rm -rf "$_zline_worker_tmpdir" 2>/dev/null; return 0; }
-
-  ( _zline_worker_loop "$req_pipe" "$res_pipe" ) </dev/null >/dev/null 2>&1 &!
-  _zline_worker_pid=$!
-
-  if (( $+builtins[sysopen] )); then
-    sysopen -w -o cloexec -u _zline_worker_req_fd "$req_pipe" 2>/dev/null || { _zline_worker_stop; return 0; }
-    sysopen -r -o cloexec -u _zline_worker_res_fd "$res_pipe" 2>/dev/null || { _zline_worker_stop; return 0; }
+  _zline_worker_pending_dir=""
+  exec {_zline_worker_res_fd}< <(_zline_worker_run </dev/null 2>/dev/null)
+  _zline_worker_pid=$sysparams[procsubstpid]
+  if [[ "$1" == "--force" ]]; then
+    _zline_worker_connect "$_zline_worker_res_fd"
   else
-    { exec {_zline_worker_req_fd}>"$req_pipe" } 2>/dev/null || { _zline_worker_stop; return 0; }
-    { exec {_zline_worker_res_fd}<"$res_pipe" } 2>/dev/null || { _zline_worker_stop; return 0; }
-  fi
-
-  if _zline_has_zle; then
-    zle -F "$_zline_worker_res_fd" _zline_worker_zle_handler 2>/dev/null
+    zle -F "$_zline_worker_res_fd" _zline_worker_connect
   fi
 }
 
 _zline_worker_stop() {
   if (( _zline_worker_req_fd >= 0 )); then
-    print -u "$_zline_worker_req_fd" "quit" 2>/dev/null
     exec {_zline_worker_req_fd}>&-
     _zline_worker_req_fd=-1
   fi
@@ -137,11 +143,6 @@ _zline_worker_stop() {
     kill -TERM "$_zline_worker_pid" 2>/dev/null || true
     _zline_worker_pid=0
   fi
-
-  if [[ -n "$_zline_worker_tmpdir" && -d "$_zline_worker_tmpdir" ]]; then
-    rm -rf "$_zline_worker_tmpdir"
-    _zline_worker_tmpdir=""
-  fi
 }
 
 zline_hook add zshexit _zline_worker_stop
@@ -149,18 +150,29 @@ zline_hook add zshexit _zline_worker_stop
 _zline_worker_restart() {
   _zline_worker_stop
   _zline_worker_last_acked=$_zline_worker_seq
-  _zline_worker_start --force
-  (( _zline_worker_req_fd >= 0 ))
+  if _zline_has_zle; then
+    _zline_worker_start
+  else
+    _zline_worker_start --force
+  fi
 }
 
 _zline_worker_send() {
   local type="$1"
   local dir="$2"
-  (( _zline_worker_req_fd < 0 )) && return 1
+  if (( _zline_worker_req_fd < 0 )); then
+    (( _zline_worker_pid > 0 )) || return 1
+    _zline_worker_pending_dir="$dir"
+    return 0
+  fi
 
   if (( _zline_worker_seq > _zline_worker_last_acked )); then
     if (( EPOCHSECONDS - _zline_worker_sent_at > _zline_worker_timeout )); then
       _zline_worker_restart || return 1
+      if (( _zline_worker_req_fd < 0 )); then
+        _zline_worker_pending_dir="$dir"
+        return 0
+      fi
     elif [[ "$dir" == "$_zline_worker_pending_dir" ]]; then
       return 0
     fi
@@ -230,5 +242,7 @@ _zline_worker_zle_handler() {
       zline_render
       zle reset-prompt 2>/dev/null
     fi
+  else
+    zle -F "$fd"
   fi
 }
